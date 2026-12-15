@@ -569,25 +569,35 @@ async function dropIndex(){
   return map;
 }
 V.drops=async el=>{
-  const [DB,map]=await Promise.all([get('DATABASE'),dropIndex()]);
-  const icon=new Map(DB.itens.filter(i=>i.icone).map(i=>[norm(i.name),i.slug]));
+  const [DB,map,P,X]=await Promise.all([get('DATABASE'),dropIndex(),get('PKA14'),get('TALENTS_TIER')]);
+  // ícone: item do site → item de boost → item de talento
+  const icon=new Map();for(const [n,u] of Object.entries(X.ic))icon.set(norm(n),TAL_CDN+u+'.png');
+  for(const b of P.boost)if(b[3])icon.set(norm(b[0]),b[3]);for(const i of DB.itens)if(i.icone)icon.set(norm(i.name),asset('item',i.slug));
+  const boostOf=new Map(P.boost.map(b=>[norm(b[0]),b[1]]));
   const items=[...map.values()];
-  // faixas de chance: a % some do botão quando o grupo já diz tudo (100% e Muito raro)
-  const BANDS=[['Sempre cai',c=>c>=100,'Todo kill dropa'],['Comum',c=>c>25&&c<100],['Incomum',c=>c>5&&c<=25],['Raro',c=>c>=0&&c<=5,'até 5% por kill'],['Muito raro',c=>c<0,'o jogo não mostra a %'],['Sem chance registrada',c=>c==null]];
-  const chip=(m,c,show)=>monLink(m).replace(/<\/button>$/,show&&c!=null&&c>=0?` <small class="mpct">${fmtPct(c)}</small></button>`:'</button>');
-  // cada faixa mostra até 6 Pokémon; o resto da faixa abre no "+N"
-  const groups=i=>BANDS.map(([t,f,note],k)=>{const ms=[...i.mons].filter(m=>f(i.ch?.get(m)));if(!ms.length)return'';
-    const show=k>0&&k<4,ch=ms.map(m=>chip(m,i.ch?.get(m),show));
-    return `<p class="dband b${k}">${t} <span>${ms.length} Pokémon${note?' · '+note:''}</span></p><div class="row">${ch.slice(0,6).join('')}</div>${ch.length>6?`<details class="moremons"><summary>+${ch.length-6} ${t.toLowerCase()}</summary><div class="row">${ch.slice(6).join('')}</div></details>`:''}`}).join('');
-  listView(el,{head:`<h1>Drops</h1><p class="muted">Cada item mostra quem dropa, separado pela chance de o item cair <b>a cada Pokémon derrotado</b>. 72% quer dizer que, em média, 72 de cada 100 kills dão o item. Vale a melhor chance entre hunt normal, Wildscape e Primal; a ficha do Pokémon separa por lugar. Fonte: SmartDex. ${items.length} itens.</p>
-  <div class="dlegend"><span class="dband b0">Sempre cai</span><span class="dband b1">Comum · mais de 25%</span><span class="dband b2">Incomum · 6 a 25%</span><span class="dband b3">Raro · até 5%</span><span class="dband b4">Muito raro · o jogo não mostra a %</span></div>`,
-    controls:search('Ex.: fire stone, ectoplasm…',take('drops'))+sel('rar','Raridade',[['','Todas'],['mr','Muito raro'],['r','Raro (até 5%)'],['c','Comum (mais de 5%)']])+sel('ord','Ordenar',[['n','Mais fontes'],['d','Mais difícil'],['a','Nome']]),
-    items:()=>items,layout:'grid wide',page:40,
-    match:(i,v)=>(!v.q||norm(i.name).includes(v.q))&&(!v.rar||(i.best!=null&&(v.rar==='mr'?i.best<0:v.rar==='r'?i.best>=0&&i.best<=5:i.best>5))),
+  const BANDS=[['Sempre cai',c=>c>=100,'todo kill dropa'],['Comum',c=>c>25&&c<100,'mais de 25%'],['Incomum',c=>c>5&&c<=25,'6 a 25%'],['Raro',c=>c>=0&&c<=5,'até 5% por kill'],['Muito raro',c=>c<0,'o jogo não mostra a %'],['Sem chance registrada',c=>c==null,'']];
+  const band=c=>BANDS.findIndex(([,f])=>f(c));
+  const ico=i=>icon.get(norm(i.name))?`<img src="${esc(icon.get(norm(i.name)))}" alt="" loading="lazy">`:'<span class="noico" aria-hidden="true">?</span>';
+  const rare=i=>i.best==null?'':`<span class="dchip b${band(i.best)}">${BANDS[band(i.best)][0]}</span>`;
+  const used=i=>[i.talents.length?'Talento':'',boostOf.has(norm(i.name))?'Boost':''].filter(Boolean);
+  const open=i=>{const rows=BANDS.map(([t,f,note],k)=>{const ms=[...i.mons].filter(m=>f(i.ch?.get(m)));if(!ms.length)return'';
+      return `<section class="dgrp"><p class="dband b${k}">${t} <span>${ms.length} Pokémon${note?' · '+note:''}</span></p><div class="dmons">${ms.map(m=>{const c=i.ch?.get(m),r=byName(m);
+        return `<div class="dmon">${r?img(sprite(r.name),m):''}<button class="linkbtn" data-mon="${esc(m)}">${esc(m)}</button>${c!=null&&c>=0?`<b class="mpct">${fmtPct(c)}</b>`:''}${r?`<button class="linkbtn small" data-locmap="${esc(r.name)}" title="Onde achar">${pin}</button>`:''}</div>`}).join('')}</div></section>`}).join('');
+    $('#dlgBody').innerHTML=`<div class="dhead">${ico(i)}<div><h2 style="margin:0;text-transform:capitalize">${esc(i.name)}</h2><div class="row">${rare(i)}<span class="small muted">${i.mons.size} Pokémon dropam</span>${used(i).map(u=>`<span class="tag">Usado em ${u}</span>`).join('')}</div></div></div>
+      <p class="small muted">A % é a chance de o item cair a cada Pokémon derrotado (a melhor entre hunt normal, Wildscape e Primal). O 📍 mostra onde achar o Pokémon.</p>${rows}
+      ${i.talents.length?`<section class="dgrp"><p class="dband">Talentos que pedem este item</p>${i.talents.map(t=>`<p class="small">${t.qty}× → ${esc(t.buff)}</p>`).join('')}</section>`:''}
+      ${boostOf.has(norm(i.name))?`<p class="small">Material de <b>boost</b> do elemento ${esc(boostOf.get(norm(i.name)))}. <a href="#boost" data-close>Ver Boost →</a></p>`:''}`;
+    $('#dlg').showModal()};
+  listView(el,{head:`<h1>Drops</h1><p class="muted">Busque um item e toque nele para ver quem dropa, a chance por kill e onde achar cada Pokémon. Fonte da chance: SmartDex.</p>`,
+    controls:search('Ex.: fire stone, ectoplasm…',take('drops'))+sel('rar','Raridade',[['','Todas'],['mr','Muito raro'],['r','Raro (até 5%)'],['c','Comum (mais de 5%)']])+sel('uso','Usado em',[['','Tudo'],['t','Talentos'],['b','Boost']])+sel('ord','Ordenar',[['n','Mais fontes'],['d','Mais difícil'],['a','Nome']]),
+    items:()=>items,layout:'dgridx',page:60,
+    match:(i,v)=>(!v.q||norm(i.name).includes(v.q)||[...i.mons].some(m=>norm(m).includes(v.q)))&&(!v.rar||(i.best!=null&&(v.rar==='mr'?i.best<0:v.rar==='r'?i.best>=0&&i.best<=5:i.best>5)))&&(!v.uso||(v.uso==='t'?i.talents.length:boostOf.has(norm(i.name)))),
     sort:v=>v.ord==='a'?(a,b)=>a.name.localeCompare(b.name):v.ord==='d'?(a,b)=>(a.best??999)-(b.best??999):(a,b)=>b.mons.size-a.mons.size,
-    card:i=>`<article class="card"><div class="row">${icon.has(norm(i.name))?img(asset('item',icon.get(norm(i.name)))).replace('<img','<img class="ico"'):''}<h3 style="text-transform:capitalize">${esc(i.name)}</h3>${i.best!=null?(i.best<0?pctTag(-1):i.best<=5?'<span class="tag gold">Raro</span>':''):''}<span class="muted small">${i.mons.size} fonte(s)</span></div>
-      ${groups(i)}
-      ${i.talents.length?`<details><summary class="small">Talentos (${i.talents.length})</summary>${i.talents.map(t=>`<p class="small">${t.qty}× → ${esc(t.buff)}</p>`).join('')}</details>`:''}</article>`});
+    card:i=>{const top=[...i.mons].slice(0,4);return `<button class="dtile" data-drop="${esc(norm(i.name))}">${ico(i)}<span class="dname">${esc(i.name)}</span>
+      <span class="dmeta">${rare(i)}${used(i).map(u=>`<span class="dchip">${u}</span>`).join('')}</span>
+      <span class="dfaces">${top.map(m=>byName(m)?`<img src="${esc(sprite(byName(m).name))}" alt="" loading="lazy" title="${esc(m)}">`:'').join('')}<small>${i.mons.size} Pokémon</small></span></button>`}});
+  const byKey=new Map(items.map(i=>[norm(i.name),i]));
+  el.onclick=e=>{const t=e.target.closest('[data-drop]');if(t)open(byKey.get(t.dataset.drop))};
 };
 
 const TAL_CDN='https://cdn.pokealliancewiki.com/sprites/items/cliente/';
