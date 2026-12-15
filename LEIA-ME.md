@@ -1,4 +1,4 @@
-# Dex
+# PkaDex
 
 Site estático: `index.html`, `style.css`, `app.js` e os dados em `data/`.
 Suba a pasta inteira para qualquer hospedagem (GitHub Pages, Netlify, Vercel, ou onde está hoje).
