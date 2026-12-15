@@ -158,14 +158,23 @@ async function cmpTable(list){
 async function openCmp(){const list=D.ACTIVE.filter(r=>cmp.has(xid(r)));
   $('#dlgBody').innerHTML=`<h2>Comparar Pokémon</h2>${list.length<2?'<p class="empty">Escolha pelo menos 2 Pokémon com o botão “Comparar”.</p>':await cmpTable(list)}`;$('#dlg').showModal()}
 
+/* card de um golpe, no estilo do tooltip do jogo */
+const EFX={Damage:'Dano',Stun:'Atordoa',Buff:'Buff',Confusion:'Confusão',Blind:'Cegueira',Slow:'Lentidão',Poison:'Veneno',Burn:'Queimadura',Heal:'Cura',Sleep:'Sono',Paralyze:'Paralisia',Freeze:'Congela',Silence:'Silêncio',Fear:'Medo',Knockback:'Empurra',Pull:'Puxa',Root:'Prende'};
+function moveCard(m,MX){const area=/área/i.test(m.range||''),pas=/passiv/i.test(m.act||m.range||''),fx=(m.effects||'').split(/\s+/).filter(Boolean).map(x=>EFX[x]||x);
+  const head=[pas?'PASSIVA':area?'ÁREA':m.range?'ALVO':'',m.cd,fx.join(', ')].filter(Boolean).join(' | ');const desc=MX?.desc?.[m.name];
+  $('#dlgBody').innerHTML=`<div class="mvcard"><div class="mvtop">${m.type?typePill(m.type):''}${m.slot&&m.slot!=='—'?`<span class="tag">${esc(m.slot)}</span>`:''}</div><h2>${esc(m.name)}</h2>
+    ${head?`<p class="mvhead">${esc(head)}</p>`:''}<p>${desc?esc(desc):'<span class="muted">A descrição deste golpe ainda não está nas fontes do site.</span>'}</p>
+    <dl class="mvdl"><dt>Tipo</dt><dd>${m.type?esc(m.type):'—'}</dd><dt>Alcance</dt><dd>${esc(m.range||'—')}</dd><dt>Efeitos</dt><dd>${esc(fx.join(', ')||'—')}</dd><dt>Cooldown</dt><dd>${esc(m.cd||'—')}</dd></dl>
+    ${m.src?`<p class="small muted">Fonte: ${esc(m.src)}</p>`:''}</div>`;$('#dlg').showModal()}
 /* ficha do Pokémon */
 const FTABS=[['ov','Visão geral'],['fraq','Fraquezas e resistências'],['cap','Captura e brokes'],['loc','Localizações'],['golpes','Golpes e habilidades'],['drops','Drops e materiais'],['inv','Inventário'],['cmp','Comparação']];
 V.ficha=async(el,name,tab='ov')=>{
   const r=byName(name);if(!r){el.innerHTML=`<p class="empty">Pokémon “${esc(name)}” não encontrado. <a href="#pokedex">Voltar à Pokédex</a></p>`;return}
-  const [GEO,SMART,GUIDE,CAP,LOC,PKA,MV,DR,CH]=await Promise.all([...['GEO_DB','SMARTDEX_DATA','GUIDE_INFO','CAPTURE_SNAPSHOT','LOCATIONS','PKA14','MOVES','DROP_DB19'].map(get),chances()]);
+  const [GEO,SMART,GUIDE,CAP,LOC,PKA,MV,DR,CH,MX]=await Promise.all([...['GEO_DB','SMARTDEX_DATA','GUIDE_INFO','CAPTURE_SNAPSHOT','LOCATIONS','PKA14','MOVES','DROP_DB19'].map(get),chances(),get('MOVES_EXTRA')]);
   D.GEO=GEO;D.LOC=LOC;
   const base=baseOf(r),geo=geoOf(r),sm=SMART[skey(r)]||{},cap=CAP[skey(r)]?.capture,g=GUIDE[r.name]||{},e=eff(r.types),c=D.TYPE_META[r.types[0]]?.[0]||'#27a9f3';
-  const mvData=MV[skey(r)],moves=mvData?mvData.m.map(m=>({slot:m[0],name:m[1],type:FROM_EN[m[2]],range:m[3],effects:m[4],act:m[5],cd:m[6]})):(sm.moves||[]).map(m=>({slot:m.slot,name:m.name,type:m.type,cd:m.cooldown}));
+  const mvData=MV[skey(r)],moves=[...(mvData?mvData.m.map(m=>({slot:m[0],name:m[1],type:FROM_EN[m[2]],range:m[3],effects:m[4],act:m[5],cd:m[6]})):(sm.moves||[]).map(m=>({slot:m.slot,name:m.name,type:m.type,cd:m.cooldown}))),
+    ...(MX.mons[baseOf(r)]||[]).filter(x=>!(mvData?.m||[]).some(m=>m[1]===x.name)).map(x=>({...x,type:FROM_EN[x.type]||x.type}))];
   const twin=byName(r.shiny?base:'Shiny '+r.name),hunts=[...(geo.hunts||[]),...(geo.instances||[])];
   const maps=Object.entries(LOC[base]?.modes||{}).filter(([,m])=>m.map||m.url);
   const drop=DR[base],drops={normal:drop?.dropsNormal||(!r.shiny?(g.drops||[]).map(n=>({name:n})):[]),shiny:drop?.dropsShiny||(r.shiny?(g.drops||[]).map(n=>({name:n})):[])};
@@ -177,7 +186,7 @@ V.ficha=async(el,name,tab='ov')=>{
   const stages=[[{name:root}]];for(let i=0;i<3;i++){const nx=stages[i].flatMap(s=>(PKA.ev[s.name]||[]).map(x=>({name:nameOfSlug(x[0]),lv:x[1],items:x[2]})).filter(x=>x.name));if(!nx.length)break;stages.push(nx)}
   const evoHTML=stages.length>1?`<div class="evo">${stages.map(st=>`<div class="evst">${st.map(s=>{const m=byName(s.name);return `<a class="evc${s.name===r.name?' cur':''}" href="#p=${encodeURIComponent(s.name)}">${img(sprite(s.name),s.name)}<b>${esc(s.name)}</b><span>${(m?.types||[]).map(typePill).join('')}</span>${s.lv||s.items?.length?`<small class="muted">${s.lv?'Lv. '+esc(s.lv):''}${s.items?.length?' · '+s.items.map(esc).join(' + '):''}</small>`:''}</a>`}).join('')}</div>`).join('<span class="evarr" aria-hidden="true">→</span>')}</div>`:'<p class="muted small">Não evolui ou evolução não registrada.</p>';
   const effBox=(cls,title,list)=>`<div class="ebox ${cls}"><div class="spread"><b>${title}</b><span class="tag">${list.length} tipo${list.length===1?'':'s'}</span></div><div class="row">${list.map(effPill).join('')||'<span class="small muted">Nenhum</span>'}</div></div>`;
-  const moveTable=list=>list.length?`<div class="scroll"><table><thead><tr><th>Slot</th><th>Golpe</th><th>Tipo</th><th>Alcance</th><th>Efeitos</th><th>Cooldown</th></tr></thead><tbody>${list.map(m=>`<tr><td>${esc(m.slot)}</td><td>${esc(m.name)}</td><td>${m.type?typePill(m.type):'—'}</td><td>${esc(m.range||'—')}</td><td class="small">${esc(m.effects||'—')}</td><td>${esc(m.cd||'—')}</td></tr>`).join('')}</tbody></table></div>`:'<p class="muted">Golpes não registrados.</p>';
+  const moveTable=list=>list.length?`<div class="scroll"><table><thead><tr><th>Slot</th><th>Golpe</th><th>Tipo</th><th>Alcance</th><th>Efeitos</th><th>Cooldown</th></tr></thead><tbody>${list.map(m=>`<tr><td>${esc(m.slot)}</td><td><button class="linkbtn mvbtn" data-mvi="${esc(m.name)}">${esc(m.name)}</button></td><td>${m.type?typePill(m.type):'—'}</td><td>${esc(m.range||'—')}</td><td class="small">${esc(m.effects||'—')}</td><td>${esc(m.cd||'—')}</td></tr>`).join('')}</tbody></table></div>`:'<p class="muted">Golpes não registrados.</p>';
   const dropRows=list=>list.length?`<table><thead><tr><th>Item</th><th>Raridade</th><th>Talentos</th></tr></thead><tbody>${list.map(d=>`<tr><td><button class="linkbtn" data-go="drops|${esc(d.name)}" style="text-transform:capitalize">${esc(d.name)}</button></td><td>${d.rare?'<span class="tag gold">Raro</span>':d.rare===false?'Comum':'—'}</td><td>${d.talents?.length?d.talents.length+' bônus':'—'}</td></tr>`).join('')}</tbody></table>`:'<p class="muted small">Sem drops registrados.</p>';
   const chz=CH.get(slugOf(r.name)),zones=[['b','Hunt normal'],['w','Wildscape'],['p','Primal']].filter(([k])=>chz?.[k]?.length);
   const chanceTable=lim=>{const names=[...new Set(zones.flatMap(([k])=>chz[k].map(d=>d.n)))].slice(0,lim);
@@ -240,6 +249,7 @@ V.ficha=async(el,name,tab='ov')=>{
   show(tab);
   el.onclick=e=>{
     const t=e.target.closest('[data-ftab]');if(t){show(t.dataset.ftab);if(t.getAttribute('role')!=='tab')el.querySelector('.ftabs').scrollIntoView({behavior:'smooth'});return}
+    const mv=e.target.closest('[data-mvi]');if(mv){const m=moves.find(x=>x.name===mv.dataset.mvi);if(m)moveCard(m,MX);return}
     const d=e.target.closest('[data-dv]');if(d){d.parentElement.querySelectorAll('button').forEach(b=>b.setAttribute('aria-pressed',b===d));el.querySelector('#dropv').innerHTML=dropRows(drops[d.dataset.dv].slice(0,6));return}
     const ia=e.target.closest('[data-invadd]');if(ia){e.stopPropagation();invForm('mons',null,()=>{show('inv');flash('Adicionado ao inventário.')},{name:r.name,loc:REGIONS[r.gen]||''});return}
     const sa=e.target.closest('[data-seenadd]');if(sa)invForm('seen',null,()=>show('inv'),{name:sa.dataset.seenadd});

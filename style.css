@@ -426,3 +426,9 @@ img[src*="/assets/item/"],img[src*="sprites/items"]{aspect-ratio:1;object-fit:co
 .dmons{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:6px}
 .dmon{display:flex;align-items:center;gap:6px;padding:4px 8px;border:1px solid var(--line);border-radius:10px;background:#0b1420}
 .dmon img{width:30px;height:30px}.dmon .mpct{margin-left:auto}.dmon [data-locmap] svg{width:14px;height:14px}
+
+/* card do golpe */
+.mvcard h2{margin:6px 0 2px}.mvtop{display:flex;gap:6px;align-items:center}
+.mvhead{margin:0 0 8px;color:var(--gold);font-weight:700;font-size:13px;letter-spacing:.02em}
+.mvdl{display:grid;grid-template-columns:auto 1fr;gap:4px 14px;margin:10px 0 0;font-size:14px}.mvdl dt{color:var(--muted)}.mvdl dd{margin:0}
+.mvbtn{font-weight:600;text-align:left}

@@ -1,0 +1,9 @@
+{
+  "nota": "Golpes vistos no jogo que faltam na fonte principal (wiki oficial, fora do ar). Cada entrada diz de onde veio.",
+  "mons": {
+    "Granbull": [
+      {"slot": "—", "name": "Fairy Aura", "type": "fairy", "range": "Passivo", "effects": "", "act": "Passiva", "cd": "", "src": "Print do jogo (aba Moves, PVE), 15/12/2026"}
+    ]
+  },
+  "desc": {}
+}
