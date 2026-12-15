@@ -565,14 +565,21 @@ V.drops=async el=>{
   const [DB,map]=await Promise.all([get('DATABASE'),dropIndex()]);
   const icon=new Map(DB.itens.filter(i=>i.icone).map(i=>[norm(i.name),i.slug]));
   const items=[...map.values()];
-  const src=(i,m)=>`<span class="qsrc">${monLink(m)}${pctTag(i.ch?.get(m))}</span>`;
-  listView(el,{head:`<h1>Drops</h1><p class="muted">Item → quem dropa e a chance por kill (a melhor entre hunt normal e Wildscape). <span class="tag vrare">Muito raro</span> = o jogo não mostra a porcentagem, é drop muito difícil. <span class="tag pct gold">≤ 5%</span> = raro. ${items.length} itens.</p>`,
+  // faixas de chance: a % some do botão quando o grupo já diz tudo (100% e Muito raro)
+  const BANDS=[['Sempre cai',c=>c>=100,'Todo kill dropa'],['Comum',c=>c>25&&c<100],['Incomum',c=>c>5&&c<=25],['Raro',c=>c>=0&&c<=5,'até 5% por kill'],['Muito raro',c=>c<0,'o jogo não mostra a %'],['Sem chance registrada',c=>c==null]];
+  const chip=(m,c,show)=>monLink(m).replace(/<\/button>$/,show&&c!=null&&c>=0?` <small class="mpct">${fmtPct(c)}</small></button>`:'</button>');
+  // cada faixa mostra até 6 Pokémon; o resto da faixa abre no "+N"
+  const groups=i=>BANDS.map(([t,f,note],k)=>{const ms=[...i.mons].filter(m=>f(i.ch?.get(m)));if(!ms.length)return'';
+    const show=k>0&&k<4,ch=ms.map(m=>chip(m,i.ch?.get(m),show));
+    return `<p class="dband b${k}">${t} <span>${ms.length} Pokémon${note?' · '+note:''}</span></p><div class="row">${ch.slice(0,6).join('')}</div>${ch.length>6?`<details class="moremons"><summary>+${ch.length-6} ${t.toLowerCase()}</summary><div class="row">${ch.slice(6).join('')}</div></details>`:''}`}).join('');
+  listView(el,{head:`<h1>Drops</h1><p class="muted">Cada item mostra quem dropa, separado pela chance de o item cair <b>a cada Pokémon derrotado</b>. 72% quer dizer que, em média, 72 de cada 100 kills dão o item. Vale a melhor chance entre hunt normal, Wildscape e Primal; a ficha do Pokémon separa por lugar. Fonte: SmartDex. ${items.length} itens.</p>
+  <div class="dlegend"><span class="dband b0">Sempre cai</span><span class="dband b1">Comum · mais de 25%</span><span class="dband b2">Incomum · 6 a 25%</span><span class="dband b3">Raro · até 5%</span><span class="dband b4">Muito raro · o jogo não mostra a %</span></div>`,
     controls:search('Ex.: fire stone, ectoplasm…',take('drops'))+sel('rar','Raridade',[['','Todas'],['mr','Muito raro'],['r','Raro (até 5%)'],['c','Comum (mais de 5%)']])+sel('ord','Ordenar',[['n','Mais fontes'],['d','Mais difícil'],['a','Nome']]),
     items:()=>items,layout:'grid wide',page:40,
     match:(i,v)=>(!v.q||norm(i.name).includes(v.q))&&(!v.rar||(i.best!=null&&(v.rar==='mr'?i.best<0:v.rar==='r'?i.best>=0&&i.best<=5:i.best>5))),
     sort:v=>v.ord==='a'?(a,b)=>a.name.localeCompare(b.name):v.ord==='d'?(a,b)=>(a.best??999)-(b.best??999):(a,b)=>b.mons.size-a.mons.size,
     card:i=>`<article class="card"><div class="row">${icon.has(norm(i.name))?img(asset('item',icon.get(norm(i.name)))).replace('<img','<img class="ico"'):''}<h3 style="text-transform:capitalize">${esc(i.name)}</h3>${i.best!=null?(i.best<0?pctTag(-1):i.best<=5?'<span class="tag gold">Raro</span>':''):''}<span class="muted small">${i.mons.size} fonte(s)</span></div>
-      ${(m=>`<div class="row">${m.slice(0,12).map(x=>src(i,x)).join('')}</div>${m.length>12?`<details class="moremons"><summary>Ver mais ${m.length-12}</summary><div class="row">${m.slice(12).map(x=>src(i,x)).join('')}</div></details>`:''}`)([...i.mons])}
+      ${groups(i)}
       ${i.talents.length?`<details><summary class="small">Talentos (${i.talents.length})</summary>${i.talents.map(t=>`<p class="small">${t.qty}× → ${esc(t.buff)}</p>`).join('')}</details>`:''}</article>`});
 };
 
