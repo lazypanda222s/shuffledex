@@ -468,7 +468,12 @@ function tick(){
 setInterval(tick,30000);
 let rocketTeam='todas';
 V.rocket=async el=>{
-  const R=await get('rockets'),w=weekly(R),pick=store.get('sd-rocket',{});
+  const [R,MV]=await Promise.all([get('rockets'),get('MOVES')]),w=weekly(R),pick=store.get('sd-rocket',{});D.MOVES=MV;
+  // mesmo cálculo da Recomendação de batalha: tipo dos golpes do meu contra os tipos dele, e o contrário
+  const verdict=(me,foe)=>{const a=byName(me),b=byName(foe);if(!a||!b)return '';
+    const off=Math.max(...atkTypes(a).map(t=>mult(b.types,t))),def=Math.max(...atkTypes(b).map(t=>mult(a.types,t)));
+    const [cls,txt]=off>=2&&def<2?['ok','Recomendado']:off>=2?['mid','Bate forte, mas também apanha forte']:off<1||def>=2?['bad','Não recomendado']:def<1?['mid','Aguenta bem, dano normal']:['mid','Neutro'];
+    return `<span class="verd ${cls}" title="Seu dano nele: ${xfmt(off)} · dano dele em você: ${xfmt(def)}">${txt} <small>· você causa ${xfmt(off)}, recebe ${xfmt(def)}</small></span>`};
   const mine=n=>inv.mons.some(m=>m.name===n);
   const myPick=(t,i)=>pick[t.id+'|'+i]||'';
   const ready=t=>t.pairs.filter((p,i)=>mine(myPick(t,i)||p.counter.label)).length;
@@ -477,7 +482,7 @@ V.rocket=async el=>{
     <span class="vs">VS</span>
     <button class="mon us" data-mon="${esc(p.counter.label)}" style="background:none;border:0;color:inherit;cursor:pointer">${img(sprite(p.counter.label),p.counter.label)}<span><small class="muted">Counter sugerido</small><br><b style="color:var(--ok)">${esc(p.counter.label)}</b></span></button>
     <div class="mypick"><span class="small muted">Vou usar</span>${picker('mon','rk:'+t.id+'|'+i,myPick(t,i),'rk-'+t.id+'-'+i)}
-      ${(n=>`<span class="small ${mine(n)?'okc':'muted'}">${mine(n)?'✓ está no seu inventário':'não está no seu inventário'}${myPick(t,i)&&myPick(t,i)!==p.counter.label?` · <button class="linkbtn" data-rkreset="${esc(t.id+'|'+i)}">voltar ao sugerido</button>`:''}</span>`)(myPick(t,i)||p.counter.label)}</div></div>`).join('')}</div></section>`;
+      ${(n=>`${myPick(t,i)?verdict(n,p.npc.label):''}<span class="small ${mine(n)?'okc':'muted'}">${mine(n)?'✓ está no seu inventário':'não está no seu inventário'}${myPick(t,i)&&myPick(t,i)!==p.counter.label?` · <button class="linkbtn" data-rkreset="${esc(t.id+'|'+i)}">voltar ao sugerido</button>`:''}</span>`)(myPick(t,i)||p.counter.label)}</div></div>`).join('')}</div></section>`;
   const draw=()=>{el.innerHTML=`<h1>Rocket semanal</h1><p class="muted">Equipe do NPC → counter pra levar. O esconderijo troca toda semana; a página escolhe sozinha o local pela data.</p>${weeklyHTML(R,w)}
     <div class="seg" role="group" aria-label="Equipe">${[['todas','Todas'],...R.teams.map(t=>[t.id,t.name])].map(([id,n])=>`<button data-team="${id}" aria-pressed="${rocketTeam===id}">${esc(n)}</button>`).join('')}</div>
     ${R.teams.filter(t=>rocketTeam==='todas'||t.id===rocketTeam).map(team).join('')}
