@@ -385,3 +385,7 @@ img[src*="/assets/item/"],img[src*="sprites/items"]{aspect-ratio:1;object-fit:co
 .b0{color:var(--ok)}.b1{color:#7cc8ff}.b2{color:#c9d6e3}.b3{color:var(--gold)}.b4{color:#ff7ac6}.b5{color:var(--muted)}
 .dlegend{display:flex;flex-wrap:wrap;gap:4px 16px;margin:-4px 0 12px}.dlegend .dband{margin:0}
 .mpct{color:var(--muted);font-weight:600;font-variant-numeric:tabular-nums}
+
+/* dungeons: local do portal */
+.dloc{display:flex;flex-wrap:wrap;align-items:center;gap:4px;color:var(--muted)}.dloc b{color:var(--ink)}
+.dloc svg{width:14px;height:14px;color:var(--blue)}
