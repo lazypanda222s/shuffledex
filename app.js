@@ -918,6 +918,36 @@ V.inventario=async el=>{
 };
 
 /* ---------- Minha jornada ---------- */
+const PASSO_CATS={mon:['🐾','Caçar Pokémon','pokemon'],item:['🎒','Coletar itens','drops'],hunt:['🗺️','Ir a uma hunt','hunts'],npc:['🏙️','Visitar cidade / NPC','npcs']};
+V.passos=async el=>{
+  const [GEO,DB,CH]=await Promise.all([get('GEO_DB'),get('DATABASE'),get('DROP_CHANCE')]);
+  const sug={mon:D.ACTIVE.map(r=>r.name),item:[...new Set(CH.I)],hunt:[...new Set(Object.values(GEO).flatMap(v=>(v.hunts||[]).map(h=>h.name)))],npc:DB.npcs.map(n=>n.n)};
+  let L=store.get('sd-passos',[]),cat='';
+  const save=()=>{store.set('sd-passos',L);draw()};
+  const link=p=>{const c=PASSO_CATS[p.cat];if(!c||!sug[p.cat].includes(p.ref))return '';
+    return p.cat==='mon'?`<button class="linkbtn small" data-mon="${esc(p.ref)}">ver ficha</button>`:`<button class="linkbtn small" data-go="${c[2]}|${esc(p.ref)}">ver em ${c[2]==='drops'?'Drops':c[2]==='hunts'?'Hunts':'NPCs'}</button>`};
+  const row=p=>`<li class="passo${p.done?' ok':''}"><label><input type="checkbox" data-tg="${p.id}"${p.done?' checked':''}><span>${p.cat?`<span class="pcat" title="${esc(PASSO_CATS[p.cat][1])}">${PASSO_CATS[p.cat][0]}</span>`:''}${p.cat==='mon'&&sug.mon.includes(p.ref)?`<img class="pmon" src="${esc(sprite(p.ref))}" alt="">`:''}${esc(p.text)}</span></label>${link(p)}<button class="linkbtn small" data-del="${p.id}" aria-label="Apagar">✕</button></li>`;
+  function draw(){
+    const todo=L.filter(p=>!p.done),ok=L.filter(p=>p.done);
+    $('#plist').innerHTML=(todo.length?`<ul class="passos">${todo.map(row).join('')}</ul>`:'<p class="empty">Nada pendente. Adicione o próximo passo acima.</p>')+
+      (ok.length?`<h2>Feitos (${ok.length})</h2><ul class="passos">${ok.map(row).join('')}</ul><button class="btn ghost" id="pclear">Limpar feitos</button>`:'');
+  }
+  const paintCat=()=>{el.querySelectorAll('[data-cat]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.cat===cat));
+    $('#ptxt').placeholder=cat?({mon:'Qual Pokémon? (ex: Shiny Gengar)',item:'Qual item? (ex: Fairy Stone)',hunt:'Qual hunt? (ex: Hunt de Bulbasaur)',npc:'Qual NPC ou cidade?'})[cat]:'Ex: Comprar poções, fazer a quest do Flint…';
+    $('#psug').innerHTML=(sug[cat]||[]).map(n=>`<option value="${esc(n)}">`).join('')};
+  el.innerHTML=`<h1>Próximos passos</h1><p class="muted">Sua lista do que fazer no jogo hoje ou na semana. Escreva livre ou escolha uma categoria: ela sugere os nomes certos e cria um atalho para a página do Pokémon, item, hunt ou NPC. Fica salvo neste navegador.</p>
+    <form id="pform" class="card pform"><div class="row pcats">${Object.entries(PASSO_CATS).map(([k,[i,n]])=>`<button type="button" class="btn ghost" data-cat="${k}" aria-pressed="false">${i} ${n}</button>`).join('')}</div>
+    <div class="row"><input id="ptxt" list="psug" autocomplete="off" aria-label="Tarefa" style="flex:1;min-width:200px"><datalist id="psug"></datalist><button class="btn">Adicionar</button></div></form>
+    <div id="plist"></div>`;
+  paintCat();draw();
+  el.onclick=e=>{const c=e.target.closest('[data-cat]');if(c){cat=cat===c.dataset.cat?'':c.dataset.cat;paintCat();$('#ptxt').focus();return}
+    const d=e.target.closest('[data-del]');if(d){const i=L.findIndex(p=>p.id===d.dataset.del),x=L[i];L.splice(i,1);save();flashAct('Passo apagado.','Desfazer',()=>{L.splice(i,0,x);save()});return}
+    if(e.target.id==='pclear'){L=L.filter(p=>!p.done);save()}};
+  el.onchange=e=>{const t=e.target.dataset.tg;if(t){const p=L.find(x=>x.id===t);p.done=e.target.checked;save()}};
+  $('#pform').onsubmit=e=>{e.preventDefault();const t=$('#ptxt').value.trim();if(!t)return;
+    const ref=cat&&sug[cat].find(n=>norm(n)===norm(t)),label=ref?({mon:'Caçar ',item:'Coletar ',hunt:'Ir à ',npc:'Visitar '})[cat]+t:t;
+    L.push({id:uid(),at:Date.now(),cat,ref:ref||t,text:label,done:false});$('#ptxt').value='';save()};
+};
 V.colecao=el=>{
   const A=D.ACTIVE,o=A.filter(owned);
   const gens=Object.entries(REGIONS).map(([g,n])=>{const a=A.filter(r=>r.gen==g);return [n,a.filter(owned).length,a.length]});
@@ -933,11 +963,11 @@ V.colecao=el=>{
     <h2 style="margin-top:24px">Possuídos</h2><div class="grid">${o.map(monCard).join('')||'<p class="empty">Marque “Possuo” nos cards da Pokédex.</p>'}</div>`;
   $('#addAll')?.addEventListener('click',()=>{for(const r of semInv)inv.mons.push({id:uid(),at:Date.now(),name:r.name,level:r.level??'',loc:'',purpose:'',nick:'',notes:''});
     logInv(`Adicionou ${semInv.length} Pokémon da coleção`);store.set(INV_KEY,inv);flash(`${semInv.length} Pokémon adicionados ao Meu Inventário. Edite cada um lá para pôr local, held e treino.`);V.colecao(el)});
-  $('#cp').onclick=async()=>{const t=JSON.stringify({coll,inv,done});$('#bk').value=t;try{await navigator.clipboard.writeText(t);$('#msg').textContent='Copiado.'}catch{$('#msg').textContent='Selecione o texto abaixo e copie.'}};
+  $('#cp').onclick=async()=>{const t=JSON.stringify({coll,inv,done,passos:store.get('sd-passos',[])});$('#bk').value=t;try{await navigator.clipboard.writeText(t);$('#msg').textContent='Copiado.'}catch{$('#msg').textContent='Selecione o texto abaixo e copie.'}};
   $('#imp').onclick=()=>{try{const x=JSON.parse($('#bk').value);if(!x||typeof x!=='object'||Array.isArray(x))throw 0;const c=x.coll&&typeof x.coll==='object'?x.coll:x; // aceita backup antigo (só coleção)
     coll=Object.fromEntries(Object.entries(c).filter(([,v])=>v===true));store.set(STORE,coll);
     if(x.inv&&typeof x.inv==='object'){inv=invNormalize(x.inv);store.set(INV_KEY,inv)}
-    if(x.done&&typeof x.done==='object'){done=Object.fromEntries(Object.entries(x.done).filter(([,v])=>v===true));store.set('sd-done',done)}V.colecao(el)}catch{$('#msg').textContent='Backup inválido.'}};
+    if(Array.isArray(x.passos))store.set('sd-passos',x.passos.filter(p=>p&&typeof p==='object'&&typeof p.text==='string'));if(x.done&&typeof x.done==='object'){done=Object.fromEntries(Object.entries(x.done).filter(([,v])=>v===true));store.set('sd-done',done)}V.colecao(el)}catch{$('#msg').textContent='Backup inválido.'}};
 };
 V.conquistas=async el=>{
   const A=await get('ACH15');let prog=store.get('sd-ach',{});
@@ -1041,6 +1071,7 @@ addEventListener('hashchange',route);
   quests:'<path d="M6 3h11l2 3v15H6z"/><path d="M9 9h7M9 13h7M9 17h4"/>',
   tasks:'<rect x="4" y="4" width="16" height="16" rx="3"/><path d="M8 12l3 3 5-6"/>',
   linked:'<path d="M10 14a4 4 0 0 0 6 0l3-3a4 4 0 0 0-6-6l-1 1M14 10a4 4 0 0 0-6 0l-3 3a4 4 0 0 0 6 6l1-1"/>',
+  passos:'<path d="M9 6h11M9 12h11M9 18h11"/><path d="M3.5 6l1.5 1.5L7.5 4.5M3.5 12l1.5 1.5 2.5-3"/><circle cx="5" cy="18" r="1.5"/>',
   inventario:'<rect x="4" y="7" width="16" height="13" rx="2"/><path d="M9 7V5h6v2M4 12h16"/>',
   colecao:'<rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/>',
   conquistas:'<path d="M8 4h8v5a4 4 0 0 1-8 0zM8 6H4c0 3 2 5 4 5M16 6h4c0 3-2 5-4 5M12 13v4M8 21h8M10 17h4"/>'};
