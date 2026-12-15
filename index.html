@@ -1,0 +1,55 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>ShuffleDex</title>
+<meta name="description" content="Pokédex, Hunt Finder, Rocket semanal, drops, talentos, NPCs, quests, tasks e coleção para Poke Alliance (PKA).">
+<meta name="theme-color" content="#08131c">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Outfit:wght@500;700;800&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header class="top">
+  <button id="menuBtn" class="icon-btn" aria-label="Abrir menu" aria-controls="side">☰</button>
+  <a href="#inicio" class="brand">Shuffle<b>Dex</b></a>
+  <label class="gsearch"><span class="sr">Buscar em tudo</span><input id="gq" type="search" placeholder="Buscar Pokémon, item, NPC, quest…" autocomplete="off"></label>
+  <div id="gres" class="gres" hidden></div>
+</header>
+<div class="shell">
+  <nav id="side" class="side" aria-label="Seções">
+    <a href="#inicio">Início</a>
+    <h4>Pokémon</h4>
+    <a href="#pokedex">Pokédex</a>
+    <a href="#tiers">Tier list</a>
+    <a href="#balls">Médias de balls</a>
+    <a href="#tipos">Calculadora de tipos</a>
+    <h4>Caçar</h4>
+    <a href="#hunts">Hunt Finder</a>
+    <a href="#instancias">Instâncias e rotas</a>
+    <a href="#dungeons">Dungeons e shards</a>
+    <h4>Combate</h4>
+    <a href="#batalha">Recomendação de batalha</a>
+    <a href="#rocket">Rocket semanal</a>
+    <h4>Itens</h4>
+    <a href="#itens">Itens</a>
+    <a href="#drops">Drops</a>
+    <a href="#talentos">Talentos</a>
+    <a href="#boost">Boost</a>
+    <h4>Mundo</h4>
+    <a href="#npcs">NPCs</a>
+    <a href="#quests">Quests</a>
+    <a href="#tasks">Tasks de Pokémon</a>
+    <a href="#linked">Linked tasks</a>
+    <h4>Minha jornada</h4>
+    <a href="#inventario">Meu inventário</a>
+    <a href="#colecao">Minha coleção</a>
+    <a href="#conquistas">Conquistas</a>
+  </nav>
+  <main id="main" tabindex="-1"><p class="loading">Carregando…</p></main>
+</div>
+<dialog id="dlg"><button class="icon-btn close" aria-label="Fechar">✕</button><div id="dlgBody"></div></dialog>
+<script src="app.js"></script>
+</body>
+</html>

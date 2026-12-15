@@ -1,0 +1,1028 @@
+{
+ "tip": "Pokemons da esquerda são os do NPC. \\nOs da direita são os recomendados",
+ "basesMap": "https://imgur.com/a/p3eK6yV",
+ "teams": [
+  {
+   "id": "shadow",
+   "name": "SHADOW",
+   "pairs": [
+    {
+     "npc": {
+      "name": "Feraligatr",
+      "shiny": false,
+      "label": "Feraligatr"
+     },
+     "counter": {
+      "name": "Raichu",
+      "shiny": true,
+      "label": "Shiny Raichu"
+     }
+    },
+    {
+     "npc": {
+      "name": "Gengar",
+      "shiny": true,
+      "label": "Shiny Gengar"
+     },
+     "counter": {
+      "name": "Sandslash",
+      "shiny": true,
+      "label": "Shiny Sandslash"
+     }
+    },
+    {
+     "npc": {
+      "name": "Alakazam",
+      "shiny": false,
+      "label": "Alakazam"
+     },
+     "counter": {
+      "name": "Scizor",
+      "shiny": false,
+      "label": "Scizor"
+     }
+    },
+    {
+     "npc": {
+      "name": "Crobat",
+      "shiny": true,
+      "label": "Shiny Crobat"
+     },
+     "counter": {
+      "name": "Golem",
+      "shiny": true,
+      "label": "Shiny Golem"
+     }
+    },
+    {
+     "npc": {
+      "name": "Muk",
+      "shiny": false,
+      "label": "Muk"
+     },
+     "counter": {
+      "name": "Marowak",
+      "shiny": true,
+      "label": "Shiny Marowak"
+     }
+    },
+    {
+     "npc": {
+      "name": "Houndoom",
+      "shiny": false,
+      "label": "Houndoom"
+     },
+     "counter": {
+      "name": "Starmie",
+      "shiny": true,
+      "label": "Shiny Starmie"
+     }
+    }
+   ]
+  },
+  {
+   "id": "frost",
+   "name": "FROST",
+   "pairs": [
+    {
+     "npc": {
+      "name": "Misdreavus",
+      "shiny": false,
+      "label": "Misdreavus"
+     },
+     "counter": {
+      "name": "Persian",
+      "shiny": true,
+      "label": "Shiny Persian"
+     }
+    },
+    {
+     "npc": {
+      "name": "Magcargo",
+      "shiny": false,
+      "label": "Magcargo"
+     },
+     "counter": {
+      "name": "Starmie",
+      "shiny": true,
+      "label": "Shiny Starmie"
+     }
+    },
+    {
+     "npc": {
+      "name": "Hypno",
+      "shiny": false,
+      "label": "Hypno"
+     },
+     "counter": {
+      "name": "Scizor",
+      "shiny": false,
+      "label": "Scizor"
+     }
+    },
+    {
+     "npc": {
+      "name": "Gligar",
+      "shiny": false,
+      "label": "Gligar"
+     },
+     "counter": {
+      "name": "Jynx",
+      "shiny": true,
+      "label": "Shiny Jynx"
+     }
+    },
+    {
+     "npc": {
+      "name": "Houndour",
+      "shiny": false,
+      "label": "Houndour"
+     },
+     "counter": {
+      "name": "Hitmontop",
+      "shiny": true,
+      "label": "Shiny Hitmontop"
+     }
+    },
+    {
+     "npc": {
+      "name": "Murkrow",
+      "shiny": false,
+      "label": "Murkrow"
+     },
+     "counter": {
+      "name": "Golem",
+      "shiny": true,
+      "label": "Shiny Golem"
+     }
+    }
+   ]
+  },
+  {
+   "id": "thorn",
+   "name": "THORN",
+   "pairs": [
+    {
+     "npc": {
+      "name": "Arbok",
+      "shiny": true,
+      "label": "Shiny Arbok"
+     },
+     "counter": {
+      "name": "Sandslash",
+      "shiny": true,
+      "label": "Shiny Sandslash"
+     }
+    },
+    {
+     "npc": {
+      "name": "Golbat",
+      "shiny": true,
+      "label": "Shiny Golbat"
+     },
+     "counter": {
+      "name": "Golem",
+      "shiny": true,
+      "label": "Shiny Golem"
+     }
+    },
+    {
+     "npc": {
+      "name": "Hypno",
+      "shiny": true,
+      "label": "Shiny Hypno"
+     },
+     "counter": {
+      "name": "Scizor",
+      "shiny": false,
+      "label": "Scizor"
+     }
+    },
+    {
+     "npc": {
+      "name": "Haunter",
+      "shiny": true,
+      "label": "Shiny Haunter"
+     },
+     "counter": {
+      "name": "Persian",
+      "shiny": true,
+      "label": "Shiny Persian"
+     }
+    },
+    {
+     "npc": {
+      "name": "Murkrow",
+      "shiny": true,
+      "label": "Shiny Murkrow"
+     },
+     "counter": {
+      "name": "Jynx",
+      "shiny": true,
+      "label": "Shiny Jynx"
+     }
+    },
+    {
+     "npc": {
+      "name": "Houndoom",
+      "shiny": false,
+      "label": "Houndoom"
+     },
+     "counter": {
+      "name": "Starmie",
+      "shiny": true,
+      "label": "Shiny Starmie"
+     }
+    }
+   ]
+  },
+  {
+   "id": "cipher",
+   "name": "CIPHER",
+   "pairs": [
+    {
+     "npc": {
+      "name": "Feraligatr",
+      "shiny": false,
+      "label": "Feraligatr"
+     },
+     "counter": {
+      "name": "Raichu",
+      "shiny": true,
+      "label": "Shiny Raichu"
+     }
+    },
+    {
+     "npc": {
+      "name": "Persian",
+      "shiny": true,
+      "label": "Shiny Persian"
+     },
+     "counter": {
+      "name": "Hitmontop",
+      "shiny": true,
+      "label": "Shiny Hitmontop"
+     }
+    },
+    {
+     "npc": {
+      "name": "Venusaur",
+      "shiny": false,
+      "label": "Venusaur"
+     },
+     "counter": {
+      "name": "Pidgeot",
+      "shiny": true,
+      "label": "Shiny Pidgeot"
+     }
+    },
+    {
+     "npc": {
+      "name": "Electabuzz",
+      "shiny": false,
+      "label": "Electabuzz"
+     },
+     "counter": {
+      "name": "Sandslash",
+      "shiny": true,
+      "label": "Shiny Sandslash"
+     }
+    },
+    {
+     "npc": {
+      "name": "Typhlosion",
+      "shiny": false,
+      "label": "Typhlosion"
+     },
+     "counter": {
+      "name": "Starmie",
+      "shiny": true,
+      "label": "Shiny Starmie"
+     }
+    },
+    {
+     "npc": {
+      "name": "Meganium",
+      "shiny": false,
+      "label": "Meganium"
+     },
+     "counter": {
+      "name": "Arcanine",
+      "shiny": true,
+      "label": "Shiny Arcanine"
+     }
+    }
+   ]
+  },
+  {
+   "id": "phoenix",
+   "name": "PHOENIX",
+   "pairs": [
+    {
+     "npc": {
+      "name": "Charizard",
+      "shiny": false,
+      "label": "Charizard"
+     },
+     "counter": {
+      "name": "Golem",
+      "shiny": true,
+      "label": "Shiny Golem"
+     }
+    },
+    {
+     "npc": {
+      "name": "Blastoise",
+      "shiny": true,
+      "label": "Shiny Blastoise"
+     },
+     "counter": {
+      "name": "Venusaur",
+      "shiny": true,
+      "label": "Shiny Venusaur"
+     }
+    },
+    {
+     "npc": {
+      "name": "Venusaur",
+      "shiny": false,
+      "label": "Venusaur"
+     },
+     "counter": {
+      "name": "Pidgeot",
+      "shiny": true,
+      "label": "Shiny Pidgeot"
+     }
+    },
+    {
+     "npc": {
+      "name": "Electrode",
+      "shiny": true,
+      "label": "Shiny Electrode"
+     },
+     "counter": {
+      "name": "Sandslash",
+      "shiny": true,
+      "label": "Shiny Sandslash"
+     }
+    },
+    {
+     "npc": {
+      "name": "Magneton",
+      "shiny": true,
+      "label": "Shiny Magneton"
+     },
+     "counter": {
+      "name": "Arcanine",
+      "shiny": true,
+      "label": "Shiny Arcanine"
+     }
+    },
+    {
+     "npc": {
+      "name": "Blastoise",
+      "shiny": false,
+      "label": "Blastoise"
+     },
+     "counter": {
+      "name": "Raichu",
+      "shiny": true,
+      "label": "Shiny Raichu"
+     }
+    }
+   ]
+  },
+  {
+   "id": "scythe",
+   "name": "SCYTHE",
+   "pairs": [
+    {
+     "npc": {
+      "name": "Scyther",
+      "shiny": false,
+      "label": "Scyther"
+     },
+     "counter": {
+      "name": "Arcanine",
+      "shiny": true,
+      "label": "Shiny Arcanine"
+     }
+    },
+    {
+     "npc": {
+      "name": "Ampharos",
+      "shiny": true,
+      "label": "Shiny Ampharos"
+     },
+     "counter": {
+      "name": "Golem",
+      "shiny": true,
+      "label": "Shiny Golem"
+     }
+    },
+    {
+     "npc": {
+      "name": "Raichu",
+      "shiny": true,
+      "label": "Shiny Raichu"
+     },
+     "counter": {
+      "name": "Sandslash",
+      "shiny": true,
+      "label": "Shiny Sandslash"
+     }
+    },
+    {
+     "npc": {
+      "name": "Nidoqueen",
+      "shiny": false,
+      "label": "Nidoqueen"
+     },
+     "counter": {
+      "name": "Jynx",
+      "shiny": true,
+      "label": "Shiny Jynx"
+     }
+    },
+    {
+     "npc": {
+      "name": "Arcanine",
+      "shiny": false,
+      "label": "Arcanine"
+     },
+     "counter": {
+      "name": "Starmie",
+      "shiny": true,
+      "label": "Shiny Starmie"
+     }
+    },
+    {
+     "npc": {
+      "name": "Houndoom",
+      "shiny": true,
+      "label": "Shiny Houndoom"
+     },
+     "counter": {
+      "name": "Hitmontop",
+      "shiny": true,
+      "label": "Shiny Hitmontop"
+     }
+    }
+   ]
+  },
+  {
+   "id": "mirage",
+   "name": "MIRAGE",
+   "pairs": [
+    {
+     "npc": {
+      "name": "Charizard",
+      "shiny": false,
+      "label": "Charizard"
+     },
+     "counter": {
+      "name": "Golem",
+      "shiny": true,
+      "label": "Shiny Golem"
+     }
+    },
+    {
+     "npc": {
+      "name": "Charizard",
+      "shiny": true,
+      "label": "Shiny Charizard"
+     },
+     "counter": {
+      "name": "Starmie",
+      "shiny": true,
+      "label": "Shiny Starmie"
+     }
+    },
+    {
+     "npc": {
+      "name": "Venusaur",
+      "shiny": false,
+      "label": "Venusaur"
+     },
+     "counter": {
+      "name": "Pidgeot",
+      "shiny": true,
+      "label": "Shiny Pidgeot"
+     }
+    },
+    {
+     "npc": {
+      "name": "Venusaur",
+      "shiny": true,
+      "label": "Shiny Venusaur"
+     },
+     "counter": {
+      "name": "Arcanine",
+      "shiny": true,
+      "label": "Shiny Arcanine"
+     }
+    },
+    {
+     "npc": {
+      "name": "Blastoise",
+      "shiny": false,
+      "label": "Blastoise"
+     },
+     "counter": {
+      "name": "Venusaur",
+      "shiny": true,
+      "label": "Shiny Venusaur"
+     }
+    },
+    {
+     "npc": {
+      "name": "Blastoise",
+      "shiny": true,
+      "label": "Shiny Blastoise"
+     },
+     "counter": {
+      "name": "Raichu",
+      "shiny": true,
+      "label": "Shiny Raichu"
+     }
+    }
+   ]
+  },
+  {
+   "id": "zephyr",
+   "name": "ZEPHYR",
+   "pairs": [
+    {
+     "npc": {
+      "name": "Typhlosion",
+      "shiny": false,
+      "label": "Typhlosion"
+     },
+     "counter": {
+      "name": "Golem",
+      "shiny": true,
+      "label": "Shiny Golem"
+     }
+    },
+    {
+     "npc": {
+      "name": "Typhlosion",
+      "shiny": true,
+      "label": "Shiny Typhlosion"
+     },
+     "counter": {
+      "name": "Starmie",
+      "shiny": true,
+      "label": "Shiny Starmie"
+     }
+    },
+    {
+     "npc": {
+      "name": "Meganium",
+      "shiny": false,
+      "label": "Meganium"
+     },
+     "counter": {
+      "name": "Pidgeot",
+      "shiny": true,
+      "label": "Shiny Pidgeot"
+     }
+    },
+    {
+     "npc": {
+      "name": "Meganium",
+      "shiny": true,
+      "label": "Shiny Meganium"
+     },
+     "counter": {
+      "name": "Arcanine",
+      "shiny": true,
+      "label": "Shiny Arcanine"
+     }
+    },
+    {
+     "npc": {
+      "name": "Feraligatr",
+      "shiny": false,
+      "label": "Feraligatr"
+     },
+     "counter": {
+      "name": "Venusaur",
+      "shiny": true,
+      "label": "Shiny Venusaur"
+     }
+    },
+    {
+     "npc": {
+      "name": "Feraligatr",
+      "shiny": true,
+      "label": "Shiny Feraligatr"
+     },
+     "counter": {
+      "name": "Raichu",
+      "shiny": true,
+      "label": "Shiny Raichu"
+     }
+    }
+   ]
+  },
+  {
+   "id": "obsidian",
+   "name": "OBSIDIAN",
+   "pairs": [
+    {
+     "npc": {
+      "name": "Gyarados",
+      "shiny": true,
+      "label": "Shiny Gyarados"
+     },
+     "counter": {
+      "name": "Raichu",
+      "shiny": true,
+      "label": "Shiny Raichu"
+     }
+    },
+    {
+     "npc": {
+      "name": "Persian",
+      "shiny": true,
+      "label": "Shiny Persian"
+     },
+     "counter": {
+      "name": "Hitmontop",
+      "shiny": true,
+      "label": "Shiny Hitmontop"
+     }
+    },
+    {
+     "npc": {
+      "name": "Machamp",
+      "shiny": true,
+      "label": "Shiny Machamp"
+     },
+     "counter": {
+      "name": "Pidgeot",
+      "shiny": true,
+      "label": "Shiny Pidgeot"
+     }
+    },
+    {
+     "npc": {
+      "name": "Kingdra",
+      "shiny": true,
+      "label": "Shiny Kingdra"
+     },
+     "counter": {
+      "name": "Clefable",
+      "shiny": true,
+      "label": "Shiny Clefable"
+     }
+    },
+    {
+     "npc": {
+      "name": "Pidgeot",
+      "shiny": true,
+      "label": "Shiny Pidgeot"
+     },
+     "counter": {
+      "name": "Golem",
+      "shiny": true,
+      "label": "Shiny Golem"
+     }
+    },
+    {
+     "npc": {
+      "name": "Scizor",
+      "shiny": true,
+      "label": "Shiny Scizor"
+     },
+     "counter": {
+      "name": "Arcanine",
+      "shiny": true,
+      "label": "Shiny Arcanine"
+     }
+    }
+   ]
+  },
+  {
+   "id": "vortex",
+   "name": "VORTEX",
+   "pairs": [
+    {
+     "npc": {
+      "name": "Ninetales",
+      "shiny": true,
+      "label": "Shiny Ninetales"
+     },
+     "counter": {
+      "name": "Starmie",
+      "shiny": true,
+      "label": "Shiny Starmie"
+     }
+    },
+    {
+     "npc": {
+      "name": "Magneton",
+      "shiny": true,
+      "label": "Shiny Magneton"
+     },
+     "counter": {
+      "name": "Arcanine",
+      "shiny": true,
+      "label": "Shiny Arcanine"
+     }
+    },
+    {
+     "npc": {
+      "name": "Kabutops",
+      "shiny": true,
+      "label": "Shiny Kabutops"
+     },
+     "counter": {
+      "name": "Venusaur",
+      "shiny": true,
+      "label": "Shiny Venusaur"
+     }
+    },
+    {
+     "npc": {
+      "name": "Omastar",
+      "shiny": true,
+      "label": "Shiny Omastar"
+     },
+     "counter": {
+      "name": "Raichu",
+      "shiny": true,
+      "label": "Shiny Raichu"
+     }
+    },
+    {
+     "npc": {
+      "name": "Pidgeot",
+      "shiny": true,
+      "label": "Shiny Pidgeot"
+     },
+     "counter": {
+      "name": "Golem",
+      "shiny": true,
+      "label": "Shiny Golem"
+     }
+    },
+    {
+     "npc": {
+      "name": "Ampharos",
+      "shiny": true,
+      "label": "Shiny Ampharos"
+     },
+     "counter": {
+      "name": "Sandslash",
+      "shiny": true,
+      "label": "Shiny Sandslash"
+     }
+    }
+   ]
+  },
+  {
+   "id": "tempest",
+   "name": "TEMPEST",
+   "pairs": [
+    {
+     "npc": {
+      "name": "Magmar",
+      "shiny": true,
+      "label": "Shiny Magmar"
+     },
+     "counter": {
+      "name": "Starmie",
+      "shiny": true,
+      "label": "Shiny Starmie"
+     }
+    },
+    {
+     "npc": {
+      "name": "Snorlax",
+      "shiny": true,
+      "label": "Shiny Snorlax"
+     },
+     "counter": {
+      "name": "Hitmontop",
+      "shiny": true,
+      "label": "Shiny Hitmontop"
+     }
+    },
+    {
+     "npc": {
+      "name": "Mr. Mime",
+      "shiny": true,
+      "label": "Shiny Mr. Mime"
+     },
+     "counter": {
+      "name": "Scizor",
+      "shiny": false,
+      "label": "Scizor"
+     }
+    },
+    {
+     "npc": {
+      "name": "Pupitar",
+      "shiny": true,
+      "label": "Shiny Pupitar"
+     },
+     "counter": {
+      "name": "Venusaur",
+      "shiny": true,
+      "label": "Shiny Venusaur"
+     }
+    },
+    {
+     "npc": {
+      "name": "Umbreon",
+      "shiny": true,
+      "label": "Shiny Umbreon"
+     },
+     "counter": {
+      "name": "Clefable",
+      "shiny": true,
+      "label": "Shiny Clefable"
+     }
+    },
+    {
+     "npc": {
+      "name": "Misdreavus",
+      "shiny": true,
+      "label": "Shiny Misdreavus"
+     },
+     "counter": {
+      "name": "Persian",
+      "shiny": true,
+      "label": "Shiny Persian"
+     }
+    }
+   ]
+  },
+  {
+   "id": "eclipse",
+   "name": "ECLIPSE",
+   "pairs": [
+    {
+     "npc": {
+      "name": "Dragonair",
+      "shiny": true,
+      "label": "Shiny Dragonair"
+     },
+     "counter": {
+      "name": "Clefable",
+      "shiny": true,
+      "label": "Shiny Clefable"
+     }
+    },
+    {
+     "npc": {
+      "name": "Arcanine",
+      "shiny": true,
+      "label": "Shiny Arcanine"
+     },
+     "counter": {
+      "name": "Starmie",
+      "shiny": true,
+      "label": "Shiny Starmie"
+     }
+    },
+    {
+     "npc": {
+      "name": "Espeon",
+      "shiny": true,
+      "label": "Shiny Espeon"
+     },
+     "counter": {
+      "name": "Persian",
+      "shiny": true,
+      "label": "Shiny Persian"
+     }
+    },
+    {
+     "npc": {
+      "name": "Pinsir",
+      "shiny": true,
+      "label": "Shiny Pinsir"
+     },
+     "counter": {
+      "name": "Pidgeot",
+      "shiny": true,
+      "label": "Shiny Pidgeot"
+     }
+    },
+    {
+     "npc": {
+      "name": "Tauros",
+      "shiny": true,
+      "label": "Shiny Tauros"
+     },
+     "counter": {
+      "name": "Hitmontop",
+      "shiny": true,
+      "label": "Shiny Hitmontop"
+     }
+    },
+    {
+     "npc": {
+      "name": "Skarmory",
+      "shiny": true,
+      "label": "Shiny Skarmory"
+     },
+     "counter": {
+      "name": "Arcanine",
+      "shiny": true,
+      "label": "Shiny Arcanine"
+     }
+    }
+   ]
+  },
+  {
+   "id": "giovanni",
+   "name": "GIOVANNI",
+   "pairs": [
+    {
+     "npc": {
+      "name": "Nidoqueen",
+      "shiny": true,
+      "label": "Shiny Nidoqueen"
+     },
+     "counter": {
+      "name": "Sandslash",
+      "shiny": true,
+      "label": "Shiny Sandslash"
+     }
+    },
+    {
+     "npc": {
+      "name": "Persian",
+      "shiny": true,
+      "label": "Shiny Persian"
+     },
+     "counter": {
+      "name": "Machamp",
+      "shiny": false,
+      "label": "Machamp"
+     }
+    },
+    {
+     "npc": {
+      "name": "Rhydon",
+      "shiny": true,
+      "label": "Shiny Rhydon"
+     },
+     "counter": {
+      "name": "Venusaur",
+      "shiny": true,
+      "label": "Shiny Venusaur"
+     }
+    },
+    {
+     "npc": {
+      "name": "Nidoking",
+      "shiny": true,
+      "label": "Shiny Nidoking"
+     },
+     "counter": {
+      "name": "Jynx",
+      "shiny": true,
+      "label": "Shiny Jynx"
+     }
+    },
+    {
+     "npc": {
+      "name": "Kangaskhan",
+      "shiny": true,
+      "label": "Shiny Kangaskhan"
+     },
+     "counter": {
+      "name": "Hitmontop",
+      "shiny": true,
+      "label": "Shiny Hitmontop"
+     }
+    },
+    {
+     "npc": {
+      "name": "Dugtrio",
+      "shiny": true,
+      "label": "Shiny Dugtrio"
+     },
+     "counter": {
+      "name": "Gyarados",
+      "shiny": false,
+      "label": "Gyarados"
+     }
+    }
+   ],
+   "requirement": "Para batalhar com o Giovanni, é necessário ter ganhado 130 batalhas contra os demais membros da equipe Rocket"
+  }
+ ],
+ "weekly": [
+  {
+   "since": "2026-12-14",
+   "label": "Norte de Viridian",
+   "note": "Local marcado em vermelho: península à esquerda, no lago ao norte de Viridian."
+  }
+ ]
+}
