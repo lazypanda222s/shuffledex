@@ -981,3 +981,28 @@ addEventListener('hashchange',route);
   }catch(err){console.error(err);$('#main').innerHTML='<p class="empty">Falha ao carregar os dados. Abra o site por um servidor (não direto do arquivo).</p>'}
 })();
 }
+
+/* ícones do menu lateral (traço, 24×24) */
+{const P={
+  inicio:'<path d="M3 11l9-7 9 7M5 10v10h5v-6h4v6h5V10"/>',
+  pokedex:'<rect x="4" y="3" width="16" height="18" rx="2"/><path d="M12 3v18M4 12h8"/><circle cx="16" cy="8" r="1.5"/>',
+  tiers:'<path d="M4 6h16M4 12h11M4 18h6"/>',
+  balls:'<circle cx="12" cy="12" r="9"/><path d="M3 12h6m6 0h6"/><circle cx="12" cy="12" r="3"/>',
+  tipos:'<rect x="5" y="3" width="14" height="18" rx="2"/><path d="M8 7h8M8 12h2m4 0h2M8 16h2m4 0h2"/>',
+  hunts:'<circle cx="11" cy="11" r="7"/><path d="M21 21l-5-5M11 7v8M7 11h8"/>',
+  instancias:'<path d="M9 4L3 6v14l6-2 6 2 6-2V4l-6 2-6-2zM9 4v14M15 6v14"/>',
+  dungeons:'<path d="M12 3l3 6-3 12-3-12z M9 9h6"/>',
+  batalha:'<path d="M14 4l6 0 0 6-9 9-3 1 1-3zM4 14l6 6M7 17l-3 3"/>',
+  rocket:'<path d="M12 3c4 2 6 6 6 11l-3 3H9l-3-3c0-5 2-9 6-11z"/><circle cx="12" cy="10" r="2"/><path d="M9 17l-2 4M15 17l2 4"/>',
+  itens:'<path d="M5 8h14l-1 12H6zM9 8V6a3 3 0 0 1 6 0v2"/>',
+  drops:'<path d="M12 3s6 7 6 11a6 6 0 0 1-12 0c0-4 6-11 6-11z"/>',
+  talentos:'<path d="M12 3l2.6 5.6 6.1.7-4.5 4.2 1.2 6L12 16.6 6.6 19.5l1.2-6L3.3 9.3l6.1-.7z"/>',
+  boost:'<path d="M13 2L4 14h7l-1 8 9-12h-7z"/>',
+  npcs:'<circle cx="12" cy="8" r="4"/><path d="M4 21c1-4 4-6 8-6s7 2 8 6"/>',
+  quests:'<path d="M6 3h11l2 3v15H6z"/><path d="M9 9h7M9 13h7M9 17h4"/>',
+  tasks:'<rect x="4" y="4" width="16" height="16" rx="3"/><path d="M8 12l3 3 5-6"/>',
+  linked:'<path d="M10 14a4 4 0 0 0 6 0l3-3a4 4 0 0 0-6-6l-1 1M14 10a4 4 0 0 0-6 0l-3 3a4 4 0 0 0 6 6l1-1"/>',
+  inventario:'<rect x="4" y="7" width="16" height="13" rx="2"/><path d="M9 7V5h6v2M4 12h16"/>',
+  colecao:'<rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/>',
+  conquistas:'<path d="M8 4h8v5a4 4 0 0 1-8 0zM8 6H4c0 3 2 5 4 5M16 6h4c0 3-2 5-4 5M12 13v4M8 21h8M10 17h4"/>'};
+ for(const a of document.querySelectorAll('.side a')){const p=P[a.hash.slice(1)];if(p)a.insertAdjacentHTML('afterbegin',`<svg class="sico" viewBox="0 0 24 24" aria-hidden="true">${p}</svg>`)}}

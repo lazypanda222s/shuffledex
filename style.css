@@ -371,3 +371,9 @@ img[src*="/assets/item/"],img[src*="sprites/items"]{aspect-ratio:1;object-fit:co
 /* chance de drop */
 .tag.vrare{background:#3a0f2a;color:#ff7ac6;border-color:#7a1f5a;font-weight:700}
 .tag.pct{font-variant-numeric:tabular-nums;padding:1px 6px;font-size:12px}
+
+/* ícones do menu */
+.side a{display:flex;align-items:center;gap:10px}
+.sico{width:18px;height:18px;flex:none;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round;opacity:.75}
+.side a[aria-current] .sico,.side a:hover .sico{opacity:1;color:var(--blue)}
+.side a[aria-current] .sico{color:#fff}
