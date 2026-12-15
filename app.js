@@ -1,5 +1,5 @@
 {
-/* ShuffleDex — um único script. Dados em data/*.json, carregados sob demanda. */
+/* Dex — um único script. Dados em data/*.json, carregados sob demanda. */
 const $=s=>document.querySelector(s);
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const norm=s=>String(s??'').normalize('NFD').replace(/[̀-ͯ]/g,'').toLowerCase().trim();
