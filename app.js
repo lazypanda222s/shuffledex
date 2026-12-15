@@ -616,12 +616,17 @@ V.talentos=async el=>{
   el.addEventListener('input',sync);el.addEventListener('change',e=>{if(e.target.dataset.done!=null)setTimeout(()=>{$('#talprog').textContent=prog()})});
 };
 V.boost=async el=>{
-  const P=await get('PKA14');
-  listView(el,{head:`<h1>Boost</h1><p class="muted">Itens de boost por tipo e por Pokémon.</p>`,
-    controls:search('Item ou Pokémon',take('boost'))+sel('type','Tipo',[['','Todos'],...new Set(P.boost.map(b=>b[1]))]),
-    items:()=>P.boost,layout:'list',page:60,
-    match:(b,v)=>(!v.q||norm(b[0]+' '+b[2]).includes(v.q))&&(!v.type||b[1]===v.type),
-    card:b=>`<div class="li">${b[3]?img(b[3]):''}<div><b>${esc(b[0])}</b><div class="small muted">${esc(b[4]||'')}</div></div><div class="row">${typeTag(b[1])}${monLink(b[2])}</div></div>`});
+  const P=await get('PKA14'),els=[...new Set(P.boost.map(b=>b[1]))];
+  const tile=b=>`<div class="btile">${b[3]?`<img src="${esc(b[3])}" alt="" loading="lazy">`:'<span></span>'}<b>${esc(b[0])}</b>${b[2]?monLink(b[2]):''}</div>`;
+  listView(el,{head:`<h1>Boost</h1><p class="muted">Para boostar um Pokémon você monta a <b>stone do elemento dele</b>: o fragmento do elemento + 3 itens. A <b>base</b> é fixa; os <b>materiais</b> vêm de Pokémon específicos e os 3 pedidos mudam (o jogo mostra quais na hora). Cada material diz de quem ele dropa.</p>`,
+    controls:search('Item ou Pokémon',take('boost'))+sel('type','Elemento',[['','Todos'],...els]),
+    items:()=>els,layout:'grid wide',page:30,
+    match:(t,v)=>(!v.type||t===v.type)&&(!v.q||P.boost.some(b=>b[1]===t&&norm(b[0]+' '+b[2]+' '+t).includes(v.q))),
+    card:t=>{const q=norm($('#f-q')?.value||''),all=P.boost.filter(b=>b[1]===t),hit=b=>!q||norm(b[0]+' '+b[2]+' '+t).includes(q);
+      const base=all.filter(b=>!b[2]),mats=all.filter(b=>b[2]&&hit(b)),c=D.TYPE_META?.[t]?.[0]||'#27a9f3';
+      return `<article class="card boostc" style="--c:${c}"><div class="spread"><h2>${typePill?typePill(t):esc(t)}</h2><span class="small muted">${mats.length} materiais</span></div>
+        <p class="bsec">Base · sempre entra</p><div class="bbase">${base.map(tile).join('')}</div>
+        <p class="bsec">Materiais · o jogo pede 3 destes</p><div class="bgrid">${mats.map(tile).join('')||'<p class="small muted">Nenhum material com essa busca.</p>'}</div></article>`}});
 };
 
 /* ---------- Mundo ---------- */
