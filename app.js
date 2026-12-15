@@ -436,11 +436,11 @@ V.dungeons=async el=>{
   // local do portal: álbum de mapa e cidade, vindos das dens do GEO_DB
   const where={};JSON.stringify(GEO,(k,v)=>{if(v&&v.portal&&v.rewards&&!where[v.portal])where[v.portal]={map:v.map,city:v.city};return v});
   const dif={easy:'Fácil',medium:'Média',hard:'Difícil',expert:'Expert'};
-  listView(el,{head:`<h1>Dungeons e shards</h1><p class="muted">${Z.portals.length} portais e ${dens.length} dens. Cada card mostra o portal e o link do mapa de como chegar até ele (álbum da comunidade); a cidade aparece quando a fonte informa. Fonte: ${ext(Z.source,'Poke Alliance Wiki')} (conferido ${esc(Z.checked)}).</p>`,
+  listView(el,{head:`<h1>Dungeons e shards</h1><p class="muted">${Z.portals.length} portais e ${dens.length} dens. Cada card mostra o portal da den e, quando a fonte informa, a cidade perto dele. As fontes ainda não publicam a coordenada dos portais. Fonte: ${ext(Z.source,'Poke Alliance Wiki')} (conferido ${esc(Z.checked)}).</p>`,
     controls:search('Boss, spawn ou drop',take('dungeons'))+sel('portal','Portal',[['','Todos'],...Z.portals.map(p=>p.nombre)])+sel('dif','Dificuldade',[['','Todas'],...Object.entries(dif)]),
     items:()=>dens,layout:'grid wide',page:30,
     match:(d,v)=>(!v.q||norm([d.pokemon,...d.spawns,...d.drops].join(' ')).includes(v.q))&&(!v.portal||d.portal===v.portal)&&(!v.dif||d.dificultad===v.dif),
-    card:d=>`<article class="card"><div class="dloc small">${pin}<b>${esc(d.portal)}</b>${where[d.portal]?.city?` · perto de ${esc(where[d.portal].city)}`:''}${where[d.portal]?.map?` · ${ext(where[d.portal].map,'mapa de como chegar ↗')}`:''}</div><div class="row">${img(asset('pokemon',d.pokemon)).replace('<img','<img width="64"')}<div><h3>${esc(d.pokemon.replace(/-/g,' '))}</h3><span class="tag">${esc(dif[d.dificultad]||d.dificultad)}</span></div></div>
+    card:d=>`<article class="card"><div class="dloc small">${pin}<b>${esc(d.portal)}</b>${where[d.portal]?.city?` · perto de ${esc(where[d.portal].city)}`:''}</div><div class="row">${img(asset('pokemon',d.pokemon)).replace('<img','<img width="64"')}<div><h3>${esc(d.pokemon.replace(/-/g,' '))}</h3><span class="tag">${esc(dif[d.dificultad]||d.dificultad)}</span></div></div>
       <span class="small">${d.mobs} mobs · ${d.jugadores} jogador(es) · <b>${(d.xp||0).toLocaleString('pt-BR')} XP</b></span>
       <div class="row small">Spawns: ${d.spawns.map(s=>esc(s.replace(/-/g,' '))).join(', ')}</div>
       <div class="row small muted">Drops: ${d.drops.map(s=>esc(s.replace(/-/g,' '))).join(', ')}</div></article>`});
