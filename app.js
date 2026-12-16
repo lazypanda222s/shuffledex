@@ -954,7 +954,7 @@ V.passos=async el=>{
     hunt:[...huntMob].map(([n,m])=>[n,m?sprite(m):'']),
     npc:[...DB.npcs.map(n=>[n.n,n.img?asset('npc',n.s):'']),...CIDADES.map(c=>[c,''])]};
   const find=(c,ref)=>OPT[c]?.find(o=>norm(o[0])===norm(ref));
-  let L=store.get('sd-passos',[]),cat='mon',hi=-1,shown=[];
+  let L=store.get('sd-passos',[]),cat='mon',hi=-1,shown=[];const QTY=['mon','item'];
   const save=()=>{store.set('sd-passos',L);draw()};
   const pic=(c,ref)=>{const o=c&&find(c,ref);return o&&o[1]?`<img src="${esc(o[1])}" alt="" loading="lazy" onerror="this.replaceWith(Object.assign(document.createElement('span'),{className:'pico',textContent:'${c?PASSO_CATS[c][0]:'✏️'}'}))">`:`<span class="pico" aria-hidden="true">${c?PASSO_CATS[c][0]:'✏️'}</span>`};
   const link=p=>{const c=PASSO_CATS[p.cat];if(!c||!find(p.cat,p.ref))return '';
@@ -965,22 +965,24 @@ V.passos=async el=>{
     $('#plist').innerHTML=(todo.length?`<h2>A fazer (${todo.length})</h2><ul class="passos">${todo.map(row).join('')}</ul>`:'<p class="empty">Nada pendente. Adicione o próximo passo acima.</p>')+
       (ok.length?`<h2>Feitos (${ok.length})</h2><ul class="passos">${ok.map(row).join('')}</ul><button class="btn ghost" id="pclear">Limpar feitos</button>`:'');
   }
-  const add=(c,t)=>{t=t.trim();if(!t)return;const o=c&&find(c,t),ref=o?o[0]:t;
-    L.push({id:uid(),at:Date.now(),cat:o?c:(c||''),ref,text:c?PASSO_CATS[c][3]+ref:ref,done:false});$('#ptxt').value='';close();save();$('#ptxt').focus()};
+  const add=(c,t)=>{t=t.trim();if(!t)return;const o=c&&find(c,t),ref=o?o[0]:t,q=QTY.includes(c)?Math.floor(+$('#pqty').value)||0:0;
+    L.push({id:uid(),at:Date.now(),cat:o?c:(c||''),ref,qty:q||undefined,text:c?PASSO_CATS[c][3]+(q>0?q.toLocaleString('pt-BR')+' ':'')+ref:ref,done:false});$('#ptxt').value='';$('#pqty').value='';close();save();$('#ptxt').focus()};
   const close=()=>{$('#popts').hidden=true;$('#ptxt').setAttribute('aria-expanded','false');hi=-1};
   const open=()=>{const q=norm($('#ptxt').value),src=cat?OPT[cat].map(o=>[cat,...o]):Object.keys(OPT).flatMap(c=>OPT[c].map(o=>[c,...o]));
     shown=(q?src.filter(o=>norm(o[1]).includes(q)).sort((x,y)=>norm(x[1]).indexOf(q)-norm(y[1]).indexOf(q)):src).slice(0,40);hi=-1;
     $('#popts').innerHTML=shown.length?shown.map((o,i)=>`<li role="option" id="po${i}" data-i="${i}">${pic(o[0],o[1])}<span>${esc(o[1])}${cat?'':`<small>${PASSO_CATS[o[0]][1]}</small>`}</span></li>`).join(''):`<li class="pnone">Nenhum na lista. Aperte Adicionar para salvar como você escreveu.</li>`;
     $('#popts').hidden=false;$('#ptxt').setAttribute('aria-expanded','true')};
   const mark=()=>{$('#popts').querySelectorAll('[role=option]').forEach((li,i)=>li.setAttribute('aria-selected',i===hi));const c=$('#po'+hi);c?.scrollIntoView({block:'nearest'});$('#ptxt').setAttribute('aria-activedescendant',c?c.id:'')};
-  const paint=()=>{$('#ptxt').placeholder=cat?({mon:'Busque o Pokémon ou escreva (ex: Shiny Gengar)',item:'Busque o item ou escreva',hunt:'Busque a hunt ou escreva',npc:'Busque o NPC ou a cidade'})[cat]:'Escreva qualquer coisa ou busque na lista toda';
+  const paint=()=>{const qy=$('#pqty');qy.disabled=!QTY.includes(cat);qy.placeholder=qy.disabled?'—':'Ex: 50';if(qy.disabled)qy.value='';$('#ptxt').placeholder=cat?({mon:'Busque o Pokémon ou escreva (ex: Shiny Gengar)',item:'Busque o item ou escreva',hunt:'Busque a hunt ou escreva',npc:'Busque o NPC ou a cidade'})[cat]:'Escreva qualquer coisa ou busque na lista toda';
     $('#pcat').value=cat};
   el.innerHTML=`<h1>Próximos passos</h1><p class="muted">Sua lista do que fazer no jogo. Escolha o tipo, busque na lista (com a fotinho) ou escreva o que quiser. Fica salvo neste navegador.</p>
     <form id="pform" class="card pform" autocomplete="off">
-      <label class="small muted" for="pcat">Tipo</label>
-      <select id="pcat">${Object.entries(PASSO_CATS).map(([k,[i,n]])=>`<option value="${k}">${i} ${n}</option>`).join('')}<option value="">✏️ Livre (busca em tudo)</option></select>
-      <label class="small muted" for="ptxt">O quê?</label>
-      <div class="pcombo"><input id="ptxt" type="text" role="combobox" aria-autocomplete="list" aria-controls="popts" aria-expanded="false"><ul id="popts" role="listbox" hidden></ul></div>
+      <div class="pf"><label class="small muted" for="pcat">Tipo</label>
+      <select id="pcat">${Object.entries(PASSO_CATS).map(([k,[i,n]])=>`<option value="${k}">${i} ${n}</option>`).join('')}<option value="">✏️ Livre (busca em tudo)</option></select></div>
+      <div class="pf"><label class="small muted" for="ptxt">O quê?</label>
+      <div class="pcombo"><input id="ptxt" type="text" role="combobox" aria-autocomplete="list" aria-controls="popts" aria-expanded="false"><ul id="popts" role="listbox" hidden></ul></div></div>
+      <div class="pf"><label class="small muted" for="pqty">Quantidade</label>
+      <input id="pqty" type="number" min="1" step="1" inputmode="numeric"></div>
       <button class="btn">Adicionar</button></form>
     <div id="plist"></div>`;
   paint();draw();
