@@ -53,6 +53,26 @@ function listView(el,o){
   draw();return draw;
 }
 const sel=(f,label,opts,val='')=>`<label>${label}<select data-f="${f}" id="f-${f}">${opts.map(o=>{const [v,t]=Array.isArray(o)?o:[o,o];return `<option value="${esc(v)}"${String(v)===String(val)?' selected':''}>${esc(t)}</option>`}).join('')}</select></label>`;
+const monPick=(f='mon',label='Pokémon')=>`<label>${label}<span class="pcombo"><input type="search" data-f="${f}" data-monpick role="combobox" aria-autocomplete="list" aria-expanded="false" autocomplete="off" placeholder="Ex.: Charizard"><ul class="monopts" role="listbox" hidden></ul></span></label>`;
+{let hi=-1;
+  const box=t=>t.parentNode.querySelector('.monopts'),shut=t=>{box(t).hidden=true;t.setAttribute('aria-expanded','false');hi=-1};
+  const fill=t=>{const q=norm(t.value),L=box(t),a=(q?D.ACTIVE.filter(r=>norm(r.name).includes(q)).sort((x,y)=>norm(x.name).indexOf(q)-norm(y.name).indexOf(q)):D.ACTIVE).slice(0,30);hi=-1;
+    L.innerHTML=a.map((r,i)=>`<li role="option" id="pk${i}" data-pv="${esc(r.name)}">${img(sprite(r.name),'')}<span>${esc(r.name)}</span></li>`).join('')||'<li class="pnone">Nenhum Pokémon com esse nome.</li>';
+    L.hidden=false;t.setAttribute('aria-expanded','true')};
+  const pick=(t,v)=>{t.value=v;shut(t);t.dispatchEvent(new Event('input',{bubbles:true}))};
+  document.addEventListener('focusin',e=>{if(e.target.matches('[data-monpick]'))fill(e.target)});
+  document.addEventListener('input',e=>{if(e.target.matches('[data-monpick]')&&e.isTrusted)fill(e.target)});
+  document.addEventListener('focusout',e=>{if(e.target.matches('[data-monpick]'))setTimeout(()=>shut(e.target),150)});
+  document.addEventListener('mousedown',e=>{if(e.target.closest('.monopts'))e.preventDefault()});
+  document.addEventListener('click',e=>{const li=e.target.closest('.monopts [data-pv]');if(li)pick(li.closest('.pcombo').querySelector('[data-monpick]'),li.dataset.pv)});
+  document.addEventListener('keydown',e=>{const t=e.target;if(!t.matches?.('[data-monpick]'))return;const os=[...box(t).querySelectorAll('[data-pv]')];
+    if(e.key==='ArrowDown'||e.key==='ArrowUp'){e.preventDefault();if(box(t).hidden)fill(t);hi=Math.max(-1,Math.min(os.length-1,hi+(e.key==='ArrowDown'?1:-1)));
+      os.forEach((o,i)=>o.setAttribute('aria-selected',i===hi));os[hi]?.scrollIntoView({block:'nearest'});t.setAttribute('aria-activedescendant',os[hi]?.id||'')}
+    else if(e.key==='Enter'&&hi>=0&&os[hi]){e.preventDefault();pick(t,os[hi].dataset.pv)}
+    else if(e.key==='Escape')shut(t)});}
+// item casa com os filtros de Pokémon: algum Pokémon que dropa tem o tipo / tem o nome
+const monsMatch=(mons,v)=>(!v.pt&&!v.mon)||[...mons].some(m=>{const r=byName(m);return (!v.pt||r?.types.includes(v.pt))&&(!v.mon||norm(m).includes(norm(v.mon)))});
+const ptSel=()=>sel('pt','Tipo do Pokémon',[['','Todos os tipos'],...TYPES]);
 const search=(ph,val='')=>`<label>Busca<input type="search" data-f="q" id="f-q" placeholder="${esc(ph)}" value="${esc(val)}"></label>`;
 const take=s=>{const q=pending[s]||'';delete pending[s];return q};
 const pending={};
@@ -545,11 +565,12 @@ V.tipos=el=>{
 
 /* ---------- Itens ---------- */
 V.itens=async el=>{
-  const DB=await get('DATABASE');
+  const [DB,map]=await Promise.all([get('DATABASE'),dropIndex()]);
+  const monsOf=i=>map.get(norm(i.name))?.mons||new Set(i.top||[]);
   listView(el,{head:`<h1>Itens</h1><p class="muted">${DB.itens.length} itens: materiais, stones, orbs, helds e mais.</p>`,
-    controls:search('Nome do item',take('itens'))+sel('tipo','Tipo',[['','Todos'],...new Set(DB.itens.map(i=>i.tipo))])+sel('ob','Obtenção',[['','Todas'],...new Set(DB.itens.map(i=>i.obtencao).filter(Boolean))]),
+    controls:search('Nome do item',take('itens'))+sel('tipo','Tipo',[['','Todos'],...new Set(DB.itens.map(i=>i.tipo))])+sel('ob','Obtenção',[['','Todas'],...new Set(DB.itens.map(i=>i.obtencao).filter(Boolean))])+ptSel()+monPick(),
     items:()=>DB.itens,
-    match:(i,v)=>(!v.q||norm(i.name).includes(v.q))&&(!v.tipo||i.tipo===v.tipo)&&(!v.ob||i.obtencao===v.ob),
+    match:(i,v)=>(!v.q||norm(i.name).includes(v.q))&&(!v.tipo||i.tipo===v.tipo)&&(!v.ob||i.obtencao===v.ob)&&monsMatch(monsOf(i),v),
     card:i=>`<article class="card"><div class="row">${i.icone?img(asset('item',i.slug)).replace('<img','<img width="40"'):''}<h3>${esc(i.name)}</h3></div>
       <span class="small muted">${esc(i.tipo)} · ${esc(i.obtencao)}</span>
       ${(i.fin||[]).length?`<div class="row">${i.fin.map(f=>`<span class="tag">${esc(f)} · ${i.finN?.[f]||0}</span>`).join('')}</div>`:''}
@@ -599,9 +620,9 @@ V.drops=async el=>{
       ${boostOf.has(norm(i.name))?`<p class="small">Material de <b>boost</b> do elemento ${esc(boostOf.get(norm(i.name)))}. <a href="#boost" data-close>Ver Boost →</a></p>`:''}`;
     $('#dlg').showModal()};
   listView(el,{head:`<h1>Drops</h1><p class="muted">Busque um item e toque nele para ver quem dropa, a chance por kill e onde achar cada Pokémon. Fonte da chance: SmartDex.</p>`,
-    controls:search('Ex.: fire stone, ectoplasm…',take('drops'))+sel('rar','Raridade',[['','Todas'],['mr','Muito raro'],['r','Raro (até 5%)'],['c','Comum (mais de 5%)']])+sel('uso','Usado em',[['','Tudo'],['t','Talentos'],['b','Boost']])+sel('ord','Ordenar',[['n','Mais fontes'],['d','Mais difícil'],['a','Nome']]),
+    controls:search('Ex.: fire stone, ectoplasm…',take('drops'))+sel('rar','Raridade',[['','Todas'],['mr','Muito raro'],['r','Raro (até 5%)'],['c','Comum (mais de 5%)']])+sel('uso','Usado em',[['','Tudo'],['t','Talentos'],['b','Boost']])+ptSel()+monPick()+sel('ord','Ordenar',[['n','Mais fontes'],['d','Mais difícil'],['a','Nome']]),
     items:()=>items,layout:'dgridx',page:60,
-    match:(i,v)=>(!v.q||norm(i.name).includes(v.q)||[...i.mons].some(m=>norm(m).includes(v.q)))&&(!v.rar||(i.best!=null&&(v.rar==='mr'?i.best<0:v.rar==='r'?i.best>=0&&i.best<=5:i.best>5)))&&(!v.uso||(v.uso==='t'?i.talents.length:boostOf.has(norm(i.name)))),
+    match:(i,v)=>(!v.q||norm(i.name).includes(v.q)||[...i.mons].some(m=>norm(m).includes(v.q)))&&(!v.rar||(i.best!=null&&(v.rar==='mr'?i.best<0:v.rar==='r'?i.best>=0&&i.best<=5:i.best>5)))&&(!v.uso||(v.uso==='t'?i.talents.length:boostOf.has(norm(i.name))))&&monsMatch(i.mons,v),
     sort:v=>v.ord==='a'?(a,b)=>a.name.localeCompare(b.name):v.ord==='d'?(a,b)=>(a.best??999)-(b.best??999):(a,b)=>b.mons.size-a.mons.size,
     card:i=>{const top=[...i.mons].slice(0,4);return `<button class="dtile" data-drop="${esc(norm(i.name))}">${ico(i)}<span class="dname">${esc(i.name)}</span>
       <span class="dmeta">${rare(i)}${used(i).map(u=>`<span class="dchip">${u}</span>`).join('')}</span>
