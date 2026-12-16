@@ -655,14 +655,17 @@ let done=store.get('sd-done',{});
 const doneBox=(k,label='Concluída')=>`<label class="donebox" data-stop><input type="checkbox" data-done="${esc(k)}"${done[k]?' checked':''}> ${label}</label>`;
 V.npcs=async el=>{
   const DB=await get('DATABASE'),N=DB.npcs,cnt=c=>N.filter(n=>n.cat===c).length;
+  const CITIES=['Pallet','Viridian','Pewter','Cerulean','Vermilion','Lavender','Celadon','Fuchsia','Saffron','Cinnabar','New Bark','Cherrygrove','Violet','Azalea','Goldenrod','Ecruteak','Olivine','Cianwood','Mahogany','Blackthorn','Trade Center','Moomoo Farm','Mundo digital'];
+  const cityOf=n=>CITIES.find(c=>n.loc.includes(c))||['Hoenn','Johto','Kanto'].find(r=>n.loc.includes(r))||'';
+  const found=[...new Set(N.map(cityOf).filter(Boolean))].sort((x,y)=>(CITIES.indexOf(x)+1||99)-(CITIES.indexOf(y)+1||99)),semLoc=N.filter(n=>!cityOf(n)).length;
   listView(el,{head:`<h1>NPCs</h1><p class="muted">${N.length} NPCs com função, local e tasks — incluindo ${cnt('gym')} de ginásio e ${cnt('hazard')} de Hazard.</p>`,
-    controls:search('Nome, função ou Pokémon',take('npcs'))+sel('task','Filtro',[['','Todos'],['gym','Ginásios'],['hazard','Hazard tasks'],['1','Dão task de Pokémon']])+sel('st','Status',[['','Todos'],['0','Pendentes'],['1','Concluídos']]),
+    controls:search('Nome, função ou Pokémon',take('npcs'))+sel('task','Filtro',[['','Todos'],['gym','Ginásios'],['hazard','Hazard tasks'],['1','Dão task de Pokémon']])+sel('city','Cidade',[['','Todas as cidades'],...found.map(c=>[c,c+' ('+N.filter(n=>cityOf(n)===c).length+')']),['-','Local não registrado ('+semLoc+')']])+sel('st','Status',[['','Todos'],['0','Pendentes'],['1','Concluídos']]),
     items:()=>N,layout:'grid wide',page:30,
     match:(n,v)=>(!v.q||norm([n.n,n.f,n.loc,...n.mobs,...(n.tasks||[]).map(t=>t.mon),...(n.team||[])].join(' ')).includes(v.q))
-      &&(!v.task||(v.task==='1'?n.mobs.length||n.tasks?.length:n.cat===v.task))&&(!v.st||+!!done['npc:'+n.s]==v.st),
+      &&(!v.task||(v.task==='1'?n.mobs.length||n.tasks?.length:n.cat===v.task))&&(!v.st||+!!done['npc:'+n.s]==v.st)&&(!v.city||(v.city==='-'?!cityOf(n):cityOf(n)===v.city)),
     card:n=>`<article class="card${n.cat?' npc-'+n.cat:''}${done['npc:'+n.s]?' owned':''}"><div class="row" style="flex-wrap:nowrap">${n.img?img(asset('npc',n.s)).replace('<img','<img width="48"'):`<span class="npcico" aria-hidden="true">${n.cat==='gym'?'🏟️':n.cat==='hazard'?'⚠️':'👤'}</span>`}<div><h3>${esc(n.n)}</h3><span class="small">${esc(n.f)}</span></div>
         ${n.cat?`<span class="tag ${n.cat==='gym'?'gold':''}" style="margin-left:auto">${n.cat==='gym'?'Ginásio':'Hazard'}</span>`:''}</div>
-      ${n.loc?`<span class="small muted">${esc(n.loc)}</span>`:''}${n.mobs.length?`<div class="row small">${n.mobs.map(monLink).join('')}</div>`:''}
+      ${n.loc?`<span class="small muted">${pin} ${esc(n.loc)}</span>`:'<span class="small muted">Local não registrado nas fontes · veja o mapa abaixo</span>'}${n.mobs.length?`<div class="row small">${n.mobs.map(monLink).join('')}</div>`:''}
       ${n.tasks?.length?`<div><span class="small muted">Task: derrotar</span><div class="targets">${n.tasks.map(t=>`<button data-mon="${esc(t.mon)}" class="tgt">${img(sprite(t.mon),t.mon)}<b>×${t.qty}</b><span>${esc(t.mon)}</span></button>`).join('')}</div></div>`:''}
       ${n.team?.length?`<div><span class="small muted">Time do líder</span><div class="targets">${n.team.map(m=>`<button data-mon="${esc(m)}" class="tgt">${img(sprite(m),m)}<span>${esc(m)}</span></button>`).join('')}</div></div>`:''}
       ${n.info?`<p class="small muted" style="margin:0">${esc(n.info)}</p>`:''}
