@@ -921,35 +921,63 @@ V.inventario=async el=>{
 };
 
 /* ---------- Minha jornada ---------- */
-const PASSO_CATS={mon:['🐾','Caçar Pokémon','pokemon'],item:['🎒','Coletar itens','drops'],hunt:['🗺️','Ir a uma hunt','hunts'],npc:['🏙️','Visitar cidade / NPC','npcs']};
+const PASSO_CATS={mon:['🐾','Caçar Pokémon','pokemon','Caçar '],item:['🎒','Coletar item','drops','Coletar '],hunt:['🗺️','Ir a uma hunt','hunts','Ir à '],npc:['🏙️','Visitar cidade / NPC','npcs','Visitar ']};
 V.passos=async el=>{
   const [GEO,DB,CH]=await Promise.all([get('GEO_DB'),get('DATABASE'),get('DROP_CHANCE')]);
-  const sug={mon:D.ACTIVE.map(r=>r.name),item:[...new Set(CH.I)],hunt:[...new Set(Object.values(GEO).flatMap(v=>(v.hunts||[]).map(h=>h.name)))],npc:DB.npcs.map(n=>n.n)};
-  let L=store.get('sd-passos',[]),cat='';
+  const itemSlug=new Map(DB.itens.filter(i=>i.icone).map(i=>[norm(i.name),i.slug]));
+  const huntMob=new Map(Object.values(GEO).flatMap(v=>(v.hunts||[]).map(h=>[h.name,h.mobs?.[0]])));
+  const CIDADES=[...new Set(DB.npcs.map(n=>n.city).filter(Boolean))];
+  // cada opção: [nome, url da imagem ou '']
+  const OPT={mon:D.ACTIVE.map(r=>[r.name,sprite(r.name)]),
+    item:[...new Map([...DB.itens.map(i=>i.name),...CH.I].map(n=>[norm(n),n])).values()].map(n=>[n,itemSlug.has(norm(n))?asset('item',itemSlug.get(norm(n))):'']),
+    hunt:[...huntMob].map(([n,m])=>[n,m?sprite(m):'']),
+    npc:[...DB.npcs.map(n=>[n.n,n.img?asset('npc',n.s):'']),...CIDADES.map(c=>[c,''])]};
+  const find=(c,ref)=>OPT[c]?.find(o=>norm(o[0])===norm(ref));
+  let L=store.get('sd-passos',[]),cat='mon',hi=-1,shown=[];
   const save=()=>{store.set('sd-passos',L);draw()};
-  const link=p=>{const c=PASSO_CATS[p.cat];if(!c||!sug[p.cat].includes(p.ref))return '';
+  const pic=(c,ref)=>{const o=c&&find(c,ref);return o&&o[1]?`<img src="${esc(o[1])}" alt="" loading="lazy" onerror="this.replaceWith(Object.assign(document.createElement('span'),{className:'pico',textContent:'${c?PASSO_CATS[c][0]:'✏️'}'}))">`:`<span class="pico" aria-hidden="true">${c?PASSO_CATS[c][0]:'✏️'}</span>`};
+  const link=p=>{const c=PASSO_CATS[p.cat];if(!c||!find(p.cat,p.ref))return '';
     return p.cat==='mon'?`<button class="linkbtn small" data-mon="${esc(p.ref)}">ver ficha</button>`:`<button class="linkbtn small" data-go="${c[2]}|${esc(p.ref)}">ver em ${c[2]==='drops'?'Drops':c[2]==='hunts'?'Hunts':'NPCs'}</button>`};
-  const row=p=>`<li class="passo${p.done?' ok':''}"><label><input type="checkbox" data-tg="${p.id}"${p.done?' checked':''}><span>${p.cat?`<span class="pcat" title="${esc(PASSO_CATS[p.cat][1])}">${PASSO_CATS[p.cat][0]}</span>`:''}${p.cat==='mon'&&sug.mon.includes(p.ref)?`<img class="pmon" src="${esc(sprite(p.ref))}" alt="">`:''}${esc(p.text)}</span></label>${link(p)}<button class="linkbtn small" data-del="${p.id}" aria-label="Apagar">✕</button></li>`;
+  const row=p=>`<li class="passo${p.done?' ok':''}"><label><input type="checkbox" data-tg="${p.id}"${p.done?' checked':''}>${pic(p.cat,p.ref)}<span class="ptx"><b>${esc(p.text)}</b><small>${p.cat?PASSO_CATS[p.cat][1]:'Tarefa livre'}</small></span></label><div class="pact">${link(p)}<button class="linkbtn small" data-del="${p.id}" aria-label="Apagar ${esc(p.text)}">✕</button></div></li>`;
   function draw(){
     const todo=L.filter(p=>!p.done),ok=L.filter(p=>p.done);
-    $('#plist').innerHTML=(todo.length?`<ul class="passos">${todo.map(row).join('')}</ul>`:'<p class="empty">Nada pendente. Adicione o próximo passo acima.</p>')+
+    $('#plist').innerHTML=(todo.length?`<h2>A fazer (${todo.length})</h2><ul class="passos">${todo.map(row).join('')}</ul>`:'<p class="empty">Nada pendente. Adicione o próximo passo acima.</p>')+
       (ok.length?`<h2>Feitos (${ok.length})</h2><ul class="passos">${ok.map(row).join('')}</ul><button class="btn ghost" id="pclear">Limpar feitos</button>`:'');
   }
-  const paintCat=()=>{el.querySelectorAll('[data-cat]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.cat===cat));
-    $('#ptxt').placeholder=cat?({mon:'Qual Pokémon? (ex: Shiny Gengar)',item:'Qual item? (ex: Fairy Stone)',hunt:'Qual hunt? (ex: Hunt de Bulbasaur)',npc:'Qual NPC ou cidade?'})[cat]:'Ex: Comprar poções, fazer a quest do Flint…';
-    $('#psug').innerHTML=(sug[cat]||[]).map(n=>`<option value="${esc(n)}">`).join('')};
-  el.innerHTML=`<h1>Próximos passos</h1><p class="muted">Sua lista do que fazer no jogo hoje ou na semana. Escreva livre ou escolha uma categoria: ela sugere os nomes certos e cria um atalho para a página do Pokémon, item, hunt ou NPC. Fica salvo neste navegador.</p>
-    <form id="pform" class="card pform"><div class="row pcats">${Object.entries(PASSO_CATS).map(([k,[i,n]])=>`<button type="button" class="btn ghost" data-cat="${k}" aria-pressed="false">${i} ${n}</button>`).join('')}</div>
-    <div class="row"><input id="ptxt" list="psug" autocomplete="off" aria-label="Tarefa" style="flex:1;min-width:200px"><datalist id="psug"></datalist><button class="btn">Adicionar</button></div></form>
+  const add=(c,t)=>{t=t.trim();if(!t)return;const o=c&&find(c,t),ref=o?o[0]:t;
+    L.push({id:uid(),at:Date.now(),cat:o?c:(c||''),ref,text:c?PASSO_CATS[c][3]+ref:ref,done:false});$('#ptxt').value='';close();save();$('#ptxt').focus()};
+  const close=()=>{$('#popts').hidden=true;$('#ptxt').setAttribute('aria-expanded','false');hi=-1};
+  const open=()=>{const q=norm($('#ptxt').value),src=cat?OPT[cat].map(o=>[cat,...o]):Object.keys(OPT).flatMap(c=>OPT[c].map(o=>[c,...o]));
+    shown=(q?src.filter(o=>norm(o[1]).includes(q)).sort((x,y)=>norm(x[1]).indexOf(q)-norm(y[1]).indexOf(q)):src).slice(0,40);hi=-1;
+    $('#popts').innerHTML=shown.length?shown.map((o,i)=>`<li role="option" id="po${i}" data-i="${i}">${pic(o[0],o[1])}<span>${esc(o[1])}${cat?'':`<small>${PASSO_CATS[o[0]][1]}</small>`}</span></li>`).join(''):`<li class="pnone">Nenhum na lista. Aperte Adicionar para salvar como você escreveu.</li>`;
+    $('#popts').hidden=false;$('#ptxt').setAttribute('aria-expanded','true')};
+  const mark=()=>{$('#popts').querySelectorAll('[role=option]').forEach((li,i)=>li.setAttribute('aria-selected',i===hi));const c=$('#po'+hi);c?.scrollIntoView({block:'nearest'});$('#ptxt').setAttribute('aria-activedescendant',c?c.id:'')};
+  const paint=()=>{$('#ptxt').placeholder=cat?({mon:'Busque o Pokémon ou escreva (ex: Shiny Gengar)',item:'Busque o item ou escreva',hunt:'Busque a hunt ou escreva',npc:'Busque o NPC ou a cidade'})[cat]:'Escreva qualquer coisa ou busque na lista toda';
+    $('#pcat').value=cat};
+  el.innerHTML=`<h1>Próximos passos</h1><p class="muted">Sua lista do que fazer no jogo. Escolha o tipo, busque na lista (com a fotinho) ou escreva o que quiser. Fica salvo neste navegador.</p>
+    <form id="pform" class="card pform" autocomplete="off">
+      <label class="small muted" for="pcat">Tipo</label>
+      <select id="pcat">${Object.entries(PASSO_CATS).map(([k,[i,n]])=>`<option value="${k}">${i} ${n}</option>`).join('')}<option value="">✏️ Livre (busca em tudo)</option></select>
+      <label class="small muted" for="ptxt">O quê?</label>
+      <div class="pcombo"><input id="ptxt" type="text" role="combobox" aria-autocomplete="list" aria-controls="popts" aria-expanded="false"><ul id="popts" role="listbox" hidden></ul></div>
+      <button class="btn">Adicionar</button></form>
     <div id="plist"></div>`;
-  paintCat();draw();
-  el.onclick=e=>{const c=e.target.closest('[data-cat]');if(c){cat=cat===c.dataset.cat?'':c.dataset.cat;paintCat();$('#ptxt').focus();return}
-    const d=e.target.closest('[data-del]');if(d){const i=L.findIndex(p=>p.id===d.dataset.del),x=L[i];L.splice(i,1);save();flashAct('Passo apagado.','Desfazer',()=>{L.splice(i,0,x);save()});return}
+  paint();draw();
+  const T=$('#ptxt');
+  $('#pcat').onchange=e=>{cat=e.target.value;paint();T.focus();open()};
+  T.onfocus=open;T.oninput=open;
+  T.onblur=()=>setTimeout(close,150);
+  T.onkeydown=e=>{const n=shown.length;
+    if(e.key==='ArrowDown'){e.preventDefault();if($('#popts').hidden)open();hi=Math.min(hi+1,n-1);mark()}
+    else if(e.key==='ArrowUp'){e.preventDefault();hi=Math.max(hi-1,-1);mark()}
+    else if(e.key==='Escape')close();
+    else if(e.key==='Enter'&&hi>=0&&!$('#popts').hidden){e.preventDefault();const o=shown[hi];add(o[0],o[1])}};
+  $('#popts').onmousedown=e=>e.preventDefault();
+  $('#popts').onclick=e=>{const li=e.target.closest('[data-i]');if(li){const o=shown[+li.dataset.i];add(o[0],o[1])}};
+  el.onclick=e=>{const d=e.target.closest('[data-del]');if(d){const i=L.findIndex(p=>p.id===d.dataset.del),x=L[i];L.splice(i,1);save();flashAct('Passo apagado.','Desfazer',()=>{L.splice(i,0,x);save()});return}
     if(e.target.id==='pclear'){L=L.filter(p=>!p.done);save()}};
   el.onchange=e=>{const t=e.target.dataset.tg;if(t){const p=L.find(x=>x.id===t);p.done=e.target.checked;save()}};
-  $('#pform').onsubmit=e=>{e.preventDefault();const t=$('#ptxt').value.trim();if(!t)return;
-    const ref=cat&&sug[cat].find(n=>norm(n)===norm(t)),label=ref?({mon:'Caçar ',item:'Coletar ',hunt:'Ir à ',npc:'Visitar '})[cat]+t:t;
-    L.push({id:uid(),at:Date.now(),cat,ref:ref||t,text:label,done:false});$('#ptxt').value='';save()};
+  $('#pform').onsubmit=e=>{e.preventDefault();add(cat,T.value)};
 };
 V.colecao=el=>{
   const A=D.ACTIVE,o=A.filter(owned);
