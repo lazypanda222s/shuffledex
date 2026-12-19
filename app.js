@@ -507,12 +507,19 @@ V.rocket=async el=>{
   const mine=n=>inv.mons.some(m=>m.name===n);
   const myPick=(t,i)=>pick[t.id+'|'+i]||'';
   const ready=t=>t.pairs.filter((p,i)=>mine(myPick(t,i)||p.counter.label)).length;
-  const team=t=>`<section><div class="spread"><h2>${esc(t.name)}</h2><span class="muted small">${t.pairs.length} rounds · <b style="color:${ready(t)===t.pairs.length?'var(--ok)':'inherit'}">${ready(t)}/${t.pairs.length} no seu inventário</b></span></div><div class="rounds">${t.pairs.map((p,i)=>`<div class="round"><span class="muted small">Round ${i+1}</span>
-    <button class="mon" data-mon="${esc(p.npc.label)}" style="background:none;border:0;color:inherit;cursor:pointer">${img(sprite(p.npc.label),p.npc.label)}<span><small class="muted">Eles usam</small><br><b>${esc(p.npc.label)}</b></span></button>
-    <span class="vs">VS</span>
-    <button class="mon us" data-mon="${esc(p.counter.label)}" style="background:none;border:0;color:inherit;cursor:pointer">${img(sprite(p.counter.label),p.counter.label)}<span><small class="muted">Counter sugerido</small><br><b style="color:var(--ok)">${esc(p.counter.label)}</b></span></button>
-    <div class="mypick"><span class="small muted">Vou usar</span>${picker('mon','rk:'+t.id+'|'+i,myPick(t,i),'rk-'+t.id+'-'+i)}
-      ${(n=>`${myPick(t,i)?verdict(n,p.npc.label):''}<span class="small ${mine(n)?'okc':'muted'}">${mine(n)?'✓ está no seu inventário':'não está no seu inventário'}${myPick(t,i)&&myPick(t,i)!==p.counter.label?` · <button class="linkbtn" data-rkreset="${esc(t.id+'|'+i)}">voltar ao sugerido</button>`:''}</span>`)(myPick(t,i)||p.counter.label)}</div></div>`).join('')}</div></section>`;
+  const eff=(t,i)=>myPick(t,i)||t.pairs[i].counter.label;
+  const round=(t,p,i)=>{const n=eff(t,i),chosen=!!myPick(t,i)&&myPick(t,i)!==p.counter.label,has=mine(n);
+    return `<div class="round ${has?'is-ok':'is-miss'}">
+    <div class="rkhead"><span class="rknum">Round ${i+1}</span><span class="rkst ${has?'okc':''}">${has?'✓ Pronto, está no seu inventário':'⚠ Não está no seu inventário'}</span></div>
+    <div class="rkbody">
+      <button class="rkfoe" data-mon="${esc(p.npc.label)}">${img(sprite(p.npc.label),p.npc.label)}<span><small>Inimigo</small><b>${esc(p.npc.label)}</b></span></button>
+      <span class="vs" aria-hidden="true">VS</span>
+      <div class="rkme"><small>Você leva <span class="rkbadge ${chosen?'mine':''}">${chosen?'Sua escolha':'Sugestão da comunidade'}</span></small>${picker('mon','rk:'+t.id+'|'+i,n,'rk-'+t.id+'-'+i)}</div>
+    </div>
+    <div class="rkfoot">${verdict(n,p.npc.label)}${chosen?`<span class="small muted">Sugerido: <button class="linkbtn" data-mon="${esc(p.counter.label)}">${esc(p.counter.label)}</button> · <button class="linkbtn" data-rkreset="${esc(t.id+'|'+i)}">voltar ao sugerido</button></span>`:''}</div></div>`};
+  const team=t=>`<section class="rkteam"><div class="spread"><h2>${esc(t.name)}</h2><span class="muted small">${t.pairs.length} rounds · <b style="color:${ready(t)===t.pairs.length?'var(--ok)':'inherit'}">${ready(t)}/${t.pairs.length} no seu inventário</b></span></div>
+    <div class="rkline" aria-label="Seu time contra ${esc(t.name)}"><span class="small muted">Seu time:</span>${t.pairs.map((p,i)=>`<span class="rkmini ${mine(eff(t,i))?'ok':'miss'}" title="Round ${i+1}: ${esc(eff(t,i))}">${img(sprite(eff(t,i)),eff(t,i))}<small>${i+1}</small></span>`).join('')}</div>
+    <div class="rounds">${t.pairs.map((p,i)=>round(t,p,i)).join('')}</div></section>`;
   const draw=()=>{el.innerHTML=`<h1>Rocket semanal</h1><p class="muted">Equipe do NPC → counter pra levar. O esconderijo troca toda semana; a página escolhe sozinha o local pela data.</p>${weeklyHTML(R,w)}
     <div class="seg" role="group" aria-label="Equipe">${[['todas','Todas'],...R.teams.map(t=>[t.id,t.name])].map(([id,n])=>`<button data-team="${id}" aria-pressed="${rocketTeam===id}">${esc(n)}</button>`).join('')}</div>
     ${R.teams.filter(t=>rocketTeam==='todas'||t.id===rocketTeam).map(team).join('')}
