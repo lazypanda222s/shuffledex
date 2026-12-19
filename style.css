@@ -476,3 +476,7 @@ img[src*="/assets/item/"],img[src*="sprites/items"]{aspect-ratio:1;object-fit:co
 .rkfoot{display:flex;flex-wrap:wrap;align-items:center;gap:6px 12px}
 .rkfoot:empty{display:none}
 @media(max-width:560px){.rkbody{grid-template-columns:1fr}.rkbody .vs{display:none}}
+.rkditto{display:grid;gap:6px;padding:8px 10px;border:1px dashed var(--line);border-radius:10px;background:#0b1420}
+.rkditto>small{color:var(--muted);font-size:12px;font-weight:600}
+.rkditto p{margin:0}
+.pickopts{display:flex;flex-direction:column}.pickopts>*{flex:none}

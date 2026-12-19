@@ -332,6 +332,12 @@ function tfSync(box,silent){const inp=box.querySelector('input[type=hidden]'),l=
 const tfOk=(types,v,mode)=>{const l=tfList(v);return !l.length||(mode==='all'?l.every(t=>types.includes(t)):l.some(t=>types.includes(t)))};
 /* Recomendação de batalha: só tipos, golpes, level e tier reais da Pokédex */
 const atkTypes=r=>{const p=powerOf(r);return p.length?p:r.types};
+// meu golpe x tipos dele, e o contrário; rank 0 = melhor
+const matchup=(me,foe)=>{const a=byName(me),b=byName(foe);if(!a||!b)return null;
+  const off=Math.max(...atkTypes(a).map(t=>mult(b.types,t))),def=Math.max(...atkTypes(b).map(t=>mult(a.types,t)));
+  const [cls,txt,rank]=off>=2&&def<2?['ok','Recomendado',0]:off>=2?['mid','Bate forte, mas também apanha forte',1]:off<1||def>=2?['bad','Não recomendado',4]:def<1?['mid','Aguenta bem, dano normal',2]:['mid','Neutro',3];
+  return {off,def,cls,txt,rank}};
+const dittoMem=()=>[...new Set(inv.mons.filter(m=>/ditto/i.test(m.name)).flatMap(m=>Array.isArray(m.memory)?m.memory:[]))];
 const tierRank=t=>/^\d$/.test(t)?+t:8;
 V.batalha=async el=>{
   const [GEO,LOC,MV]=await Promise.all([get('GEO_DB'),get('LOCATIONS'),get('MOVES')]);D.GEO=GEO;D.LOC=LOC;D.MOVES=MV;
@@ -500,23 +506,24 @@ let rocketTeam='todas';
 V.rocket=async el=>{
   const [R,MV]=await Promise.all([get('rockets'),get('MOVES')]),w=weekly(R),pick=store.get('sd-rocket',{});D.MOVES=MV;
   // mesmo cálculo da Recomendação de batalha: tipo dos golpes do meu contra os tipos dele, e o contrário
-  const verdict=(me,foe)=>{const a=byName(me),b=byName(foe);if(!a||!b)return '';
-    const off=Math.max(...atkTypes(a).map(t=>mult(b.types,t))),def=Math.max(...atkTypes(b).map(t=>mult(a.types,t)));
-    const [cls,txt]=off>=2&&def<2?['ok','Recomendado']:off>=2?['mid','Bate forte, mas também apanha forte']:off<1||def>=2?['bad','Não recomendado']:def<1?['mid','Aguenta bem, dano normal']:['mid','Neutro'];
+  const verdict=(me,foe)=>{const m=matchup(me,foe);if(!m)return '';const {off,def,cls,txt}=m;
     return `<span class="verd ${cls}" title="Seu dano nele: ${xfmt(off)} · dano dele em você: ${xfmt(def)}">${txt} <small>· você causa ${xfmt(off)}, recebe ${xfmt(def)}</small></span>`};
   const mine=n=>inv.mons.some(m=>m.name===n);
   const myPick=(t,i)=>pick[t.id+'|'+i]||'';
   const ready=t=>t.pairs.filter((p,i)=>mine(myPick(t,i)||p.counter.label)).length;
   const eff=(t,i)=>myPick(t,i)||t.pairs[i].counter.label;
-  const round=(t,p,i)=>{const n=eff(t,i),chosen=!!myPick(t,i)&&myPick(t,i)!==p.counter.label,has=mine(n);
+  const foePick=(name,v,id,foe,mem)=>picker('mon',name,v,id).replace('class="pick"',`class="pick" data-foe="${esc(foe)}"${mem?' data-mem':''}`);
+  const round=(t,p,i)=>{const n=eff(t,i),chosen=!!myPick(t,i)&&myPick(t,i)!==p.counter.label,has=mine(n),isDitto=/ditto/i.test(n),memV=pick[t.id+'|'+i+'#m']||'',fight=isDitto&&memV?memV:n;
     return `<div class="round ${has?'is-ok':'is-miss'}">
     <div class="rkhead"><span class="rknum">Round ${i+1}</span><span class="rkst ${has?'okc':''}">${has?'✓ Pronto, está no seu inventário':'⚠ Não está no seu inventário'}</span></div>
     <div class="rkbody">
       <button class="rkfoe" data-mon="${esc(p.npc.label)}">${img(sprite(p.npc.label),p.npc.label)}<span><small>Inimigo</small><b>${esc(p.npc.label)}</b></span></button>
       <span class="vs" aria-hidden="true">VS</span>
-      <div class="rkme"><small>Você leva <span class="rkbadge ${chosen?'mine':''}">${chosen?'Sua escolha':'Sugestão da comunidade'}</span></small>${picker('mon','rk:'+t.id+'|'+i,n,'rk-'+t.id+'-'+i)}</div>
+      <div class="rkme"><small>Você leva <span class="rkbadge ${chosen?'mine':''}">${chosen?'Sua escolha':'Sugestão da comunidade'}</span></small>${foePick('rk:'+t.id+'|'+i,n,'rk-'+t.id+'-'+i,p.npc.label)}</div>
     </div>
-    <div class="rkfoot">${verdict(n,p.npc.label)}${chosen?`<span class="small muted">Sugerido: <button class="linkbtn" data-mon="${esc(p.counter.label)}">${esc(p.counter.label)}</button> · <button class="linkbtn" data-rkreset="${esc(t.id+'|'+i)}">voltar ao sugerido</button></span>`:''}</div></div>`};
+    ${isDitto?`<div class="rkditto"><small>Memória do Ditto: qual Pokémon ele vai virar?</small>${foePick('rk:'+t.id+'|'+i+'#m',memV,'rkm-'+t.id+'-'+i,p.npc.label,1)}
+      <p class="small muted">${memV?`A avaliação abaixo usa o tipo e os golpes do ${esc(memV)}.`:'Escolha a memória para avaliar. Sem ela, o Ditto luta como Normal.'} Não achamos fonte do PokeAlliance dizendo se o Ditto transformado perde força; em outros servidores ele fica de 20 a 25% mais fraco. Por isso não descontamos nada.</p></div>`:''}
+    <div class="rkfoot">${verdict(fight,p.npc.label)}${chosen?`<span class="small muted">Sugerido: <button class="linkbtn" data-mon="${esc(p.counter.label)}">${esc(p.counter.label)}</button> · <button class="linkbtn" data-rkreset="${esc(t.id+'|'+i)}">voltar ao sugerido</button></span>`:''}</div></div>`};
   const team=t=>`<section class="rkteam"><div class="spread"><h2>${esc(t.name)}</h2><span class="muted small">${t.pairs.length} rounds · <b style="color:${ready(t)===t.pairs.length?'var(--ok)':'inherit'}">${ready(t)}/${t.pairs.length} no seu inventário</b></span></div>
     <div class="rkline" aria-label="Seu time contra ${esc(t.name)}"><span class="small muted">Seu time:</span>${t.pairs.map((p,i)=>`<span class="rkmini ${mine(eff(t,i))?'ok':'miss'}" title="Round ${i+1}: ${esc(eff(t,i))}">${img(sprite(eff(t,i)),eff(t,i))}<small>${i+1}</small></span>`).join('')}</div>
     <div class="rounds">${t.pairs.map((p,i)=>round(t,p,i)).join('')}</div></section>`;
@@ -784,8 +791,12 @@ const pickIcon=(kind,v)=>v?({mon:()=>sprite(v),place:()=>placeIcon(v),ball:()=>D
 const pickBtn=(kind,v)=>v?`${pickIcon(kind,v)?`<img src="${esc(pickIcon(kind,v))}" alt="">`:''}<span>${esc(v)}</span>`:'<span class="muted">Escolher…</span>';
 const picker=(kind,name,v,id)=>`<div class="pick" data-pick="${kind}"><input type="hidden" name="${name}" value="${esc(v||'')}"><button type="button" class="pickbtn" id="${id}">${pickBtn(kind,v)}</button>
   <div class="pickpop" hidden><input type="search" placeholder="Buscar…" aria-label="Buscar opção"><div class="pickopts" role="listbox"></div>${kind!=='mon'?'<button type="button" class="linkbtn" data-pickclear>Nenhum</button>':''}</div></div>`;
-function paintPick(p,q=''){const kind=p.dataset.pick,qq=norm(q);
-  const a=PICK[kind]().filter(o=>!qq||norm(o.v+' '+(o.s||'')).includes(qq)).slice(0,80);
+function paintPick(p,q=''){const kind=p.dataset.pick,qq=norm(q),foe=p.dataset.foe,mem=p.dataset.mem!=null?dittoMem():[];
+  let all=PICK[kind]();
+  if(foe){const has=new Set(inv.mons.map(m=>m.name));
+    all=all.map(o=>({o,m:matchup(o.v,foe)})).sort((x,y)=>(mem.includes(y.o.v)-mem.includes(x.o.v))||((x.m?.rank??9)-(y.m?.rank??9))||(has.has(y.o.v)-has.has(x.o.v))||((y.m?.off??0)-(x.m?.off??0))||((x.m?.def??9)-(y.m?.def??9)))
+      .map(({o,m})=>({...o,s:[mem.includes(o.v)?'Na memória do seu Ditto':'',m?`${m.txt} · causa ${xfmt(m.off)}, recebe ${xfmt(m.def)}`:'',has.has(o.v)?'No seu inventário':''].filter(Boolean).join(' · ')||o.s}))}
+  const a=all.filter(o=>!qq||norm(o.v+' '+(o.s||'')).includes(qq)).slice(0,80);
   p.querySelector('.pickopts').innerHTML=a.map(o=>`<button type="button" role="option" data-pv="${esc(o.v)}">${o.i?`<img loading="lazy" src="${esc(o.i)}" alt="">`:'<span></span>'}<span>${esc(o.v)}${o.s?`<small>${esc(o.s)}</small>`:''}</span></button>`).join('')||'<p class="muted small">Nada encontrado.</p>'}
 let invTab='mons',lastDel=null;
 const ico={edit:'<path d="M4 20h4L19 9l-4-4L4 16z" fill="none" stroke="currentColor" stroke-width="2.2"/>',del:'<path d="M5 7h14M10 7V4h4v3M7 7l1 13h8l1-13" fill="none" stroke="currentColor" stroke-width="2.2"/>',look:'<circle cx="11" cy="11" r="6" fill="none" stroke="currentColor" stroke-width="2.4"/><path d="m16 16 5 5" stroke="currentColor" stroke-width="2.4"/>'};
